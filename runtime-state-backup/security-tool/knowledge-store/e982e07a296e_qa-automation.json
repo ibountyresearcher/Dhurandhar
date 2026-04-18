@@ -1,0 +1,63 @@
+{
+  "id": "e982e07a296e_qa-automation",
+  "repo_name": "qa-automation",
+  "root_path": "/Users/sociolla/qa-automation",
+  "scanned_at": "2026-04-13T13:19:38.211Z",
+  "stats": {
+    "total_routes": 0,
+    "methods": {
+      "GET": 0,
+      "POST": 0,
+      "PUT": 0,
+      "PATCH": 0,
+      "DELETE": 0,
+      "HEAD": 0,
+      "OPTIONS": 0
+    },
+    "auth_required_routes": 0,
+    "public_routes": 0,
+    "sensitive_routes": 0,
+    "by_tag": {},
+    "by_version": {},
+    "static_sde_findings": 17
+  },
+  "architecture": {
+    "services": [],
+    "dependencies": [],
+    "shared_auth": null,
+    "env_vars": [],
+    "external_calls": [],
+    "framework": "Node.js",
+    "entry_points": [],
+    "total_files": 33,
+    "route_files": 0,
+    "has_tests": false
+  },
+  "routes": [],
+  "code_intelligence": {
+    "ok": true,
+    "root_path": "/Users/sociolla/qa-automation",
+    "repo_name": "qa-automation",
+    "analyzed_at": "2026-04-13T13:19:38.190Z",
+    "level1_routes": [],
+    "level2_schemas": {},
+    "level3_callgraph": {},
+    "level4_business_logic": {},
+    "level5_architecture": {
+      "services": [],
+      "dependencies": [],
+      "shared_auth": null,
+      "env_vars": [],
+      "external_calls": [],
+      "framework": "Node.js"
+    },
+    "level6_database": {
+      "orm": null,
+      "models": {},
+      "summary": []
+    },
+    "endpoint_intelligence": {}
+  },
+  "endpoint_intelligence": {},
+  "endpoint_map": {}
+}

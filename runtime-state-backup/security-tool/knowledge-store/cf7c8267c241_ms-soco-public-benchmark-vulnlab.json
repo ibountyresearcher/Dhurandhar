@@ -1,0 +1,4660 @@
+{
+  "id": "cf7c8267c241_ms-soco-public-benchmark-vulnlab",
+  "repo_name": "ms-soco-public-benchmark-vulnlab",
+  "root_path": "/Users/sociolla/Documents/backend/output_file/ms-soco-public-benchmark-vulnlab",
+  "scanned_at": "2026-04-17T15:23:05.059Z",
+  "stats": {
+    "total_routes": 25,
+    "methods": {
+      "GET": 14,
+      "POST": 7,
+      "PUT": 2,
+      "PATCH": 1,
+      "DELETE": 1,
+      "HEAD": 0,
+      "OPTIONS": 0
+    },
+    "auth_required_routes": 0,
+    "public_routes": 25,
+    "sensitive_routes": 14,
+    "by_tag": {
+      "General": 3,
+      "Admin": 3,
+      "User": 5,
+      "Auth": 3,
+      "Data": 3,
+      "Catalog": 3,
+      "Content": 5,
+      "Health": 2,
+      "Finance": 4
+    },
+    "by_version": {
+      "default": 25
+    }
+  },
+  "architecture": {
+    "services": [
+      {
+        "name": "ms-soco-public-benchmark-vulnlab",
+        "version": "0.1.0",
+        "main": "src/server.js",
+        "scripts": [
+          "start",
+          "seed",
+          "inventory",
+          "evaluate",
+          "learn",
+          "test:smoke"
+        ]
+      }
+    ],
+    "dependencies": [],
+    "shared_auth": null,
+    "env_vars": [
+      {
+        "name": "VULN_MODE",
+        "purpose": "config",
+        "file": "src/lib/safety-mode.js"
+      },
+      {
+        "name": "PORT",
+        "purpose": "server_config",
+        "file": "src/server.js"
+      },
+      {
+        "name": "HOST",
+        "purpose": "service_url",
+        "file": "src/server.js"
+      },
+      {
+        "name": "SHOW_STACKS",
+        "purpose": "config",
+        "file": "src/server.js"
+      }
+    ],
+    "external_calls": [],
+    "framework": "Node.js",
+    "entry_points": [
+      "src/server.js"
+    ],
+    "total_files": 17,
+    "route_files": 6,
+    "has_tests": false
+  },
+  "routes": [
+    {
+      "method": "PUT",
+      "route": "/addresses/:id",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "General"
+      ],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/admin/audit-events",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "Admin"
+      ],
+      "path_params": [],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "route": "/admin/users/:id/role",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "User",
+        "Admin"
+      ],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "query_params": [],
+      "headers": [],
+      "payload": {
+        "role": "unknown"
+      },
+      "validator": {
+        "role": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "role"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/auth/debug-session",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "Auth"
+      ],
+      "path_params": [],
+      "query_params": [
+        {
+          "name": "as_user_id",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [
+        "as_user_id"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "POST",
+      "route": "/auth/login",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "Auth"
+      ],
+      "path_params": [],
+      "query_params": [],
+      "headers": [],
+      "payload": {
+        "email": "string",
+        "password": "string"
+      },
+      "validator": {
+        "email": {
+          "type": "string",
+          "required": true,
+          "example": "string"
+        },
+        "password": {
+          "type": "string",
+          "required": true,
+          "example": "string"
+        }
+      },
+      "model_fields": [
+        "email",
+        "password"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "POST",
+      "route": "/auth/otp/request",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "Auth"
+      ],
+      "path_params": [],
+      "query_params": [],
+      "headers": [],
+      "payload": {
+        "email": "string",
+        "phone": "string"
+      },
+      "validator": {
+        "email": {
+          "type": "string",
+          "required": true,
+          "example": "string"
+        },
+        "phone": {
+          "type": "string",
+          "required": true,
+          "example": "string"
+        }
+      },
+      "model_fields": [
+        "email",
+        "phone"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/catalog/items",
+      "auth_required": false,
+      "sensitive": false,
+      "tags": [
+        "Data",
+        "Catalog"
+      ],
+      "path_params": [],
+      "query_params": [
+        {
+          "name": "filter",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        },
+        {
+          "name": "q",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        },
+        {
+          "name": "tenant_id",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [
+        "filter",
+        "q",
+        "tenant_id"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "POST",
+      "route": "/catalog/items",
+      "auth_required": false,
+      "sensitive": false,
+      "tags": [
+        "Data",
+        "Catalog"
+      ],
+      "path_params": [],
+      "query_params": [],
+      "headers": [],
+      "payload": {
+        "category": "unknown",
+        "internal_cost": "unknown",
+        "name": "unknown",
+        "price": "number",
+        "supplier_code": "unknown",
+        "tenant_id": "unknown"
+      },
+      "validator": {
+        "category": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "internal_cost": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "price": {
+          "type": "string",
+          "required": true,
+          "example": "number"
+        },
+        "supplier_code": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "tenant_id": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "category",
+        "internal_cost",
+        "name",
+        "price",
+        "supplier_code",
+        "tenant_id"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/catalog/items/:id",
+      "auth_required": false,
+      "sensitive": false,
+      "tags": [
+        "Data",
+        "Catalog"
+      ],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/community/posts",
+      "auth_required": false,
+      "sensitive": false,
+      "tags": [
+        "Content"
+      ],
+      "path_params": [],
+      "query_params": [
+        {
+          "name": "q",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [
+        "q"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "POST",
+      "route": "/community/posts",
+      "auth_required": false,
+      "sensitive": false,
+      "tags": [
+        "Content"
+      ],
+      "path_params": [],
+      "query_params": [],
+      "headers": [],
+      "payload": {
+        "body": "unknown",
+        "title": "unknown",
+        "visibility": "unknown"
+      },
+      "validator": {
+        "body": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "visibility": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "body",
+        "title",
+        "visibility"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "route": "/community/posts/:id",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "Content"
+      ],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/community/posts/:id",
+      "auth_required": false,
+      "sensitive": false,
+      "tags": [
+        "Content"
+      ],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "POST",
+      "route": "/community/posts/:id/comments",
+      "auth_required": false,
+      "sensitive": false,
+      "tags": [
+        "Content"
+      ],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "query_params": [],
+      "headers": [],
+      "payload": {
+        "body": "unknown"
+      },
+      "validator": {
+        "body": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "body"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/debug/error-leak",
+      "auth_required": false,
+      "sensitive": false,
+      "tags": [
+        "General"
+      ],
+      "path_params": [],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/health",
+      "auth_required": false,
+      "sensitive": false,
+      "tags": [
+        "Health"
+      ],
+      "path_params": [],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/orders",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "Finance"
+      ],
+      "path_params": [],
+      "query_params": [
+        {
+          "name": "all",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [
+        "all"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/orders/:id",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "Finance"
+      ],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "POST",
+      "route": "/orders/:id/apply-discount",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "Finance"
+      ],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "query_params": [],
+      "headers": [],
+      "payload": {
+        "discount": "number"
+      },
+      "validator": {
+        "discount": {
+          "type": "string",
+          "required": true,
+          "example": "number"
+        }
+      },
+      "model_fields": [
+        "discount"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "POST",
+      "route": "/orders/:id/status",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "Finance",
+        "Health"
+      ],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "query_params": [],
+      "headers": [],
+      "payload": {
+        "status": "unknown"
+      },
+      "validator": {
+        "status": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "status"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/tenant/:tenantId/notes",
+      "auth_required": false,
+      "sensitive": false,
+      "tags": [
+        "General"
+      ],
+      "path_params": [
+        {
+          "name": "tenantId",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/users/:id/profile",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "User"
+      ],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/users/me/addresses",
+      "auth_required": false,
+      "sensitive": false,
+      "tags": [
+        "User"
+      ],
+      "path_params": [],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/users/me/profile",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "User"
+      ],
+      "path_params": [],
+      "query_params": [],
+      "headers": [],
+      "payload": {},
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    },
+    {
+      "method": "PUT",
+      "route": "/users/me/profile",
+      "auth_required": false,
+      "sensitive": true,
+      "tags": [
+        "User",
+        "Admin"
+      ],
+      "path_params": [],
+      "query_params": [],
+      "headers": [],
+      "payload": {
+        "is_admin": "boolean",
+        "role": "unknown"
+      },
+      "validator": {
+        "is_admin": {
+          "type": "string",
+          "required": true,
+          "example": "boolean"
+        },
+        "role": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "is_admin",
+        "role"
+      ],
+      "test_data": [],
+      "controller_file": null,
+      "service_file": null,
+      "service_function": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null,
+      "unresolved": [
+        "inline_wrapper_target_unresolved",
+        "unmounted_route_fallback"
+      ]
+    }
+  ],
+  "code_intelligence": {
+    "ok": true,
+    "root_path": "/Users/sociolla/Documents/backend/output_file/ms-soco-public-benchmark-vulnlab",
+    "repo_name": "ms-soco-public-benchmark-vulnlab",
+    "analyzed_at": "2026-04-17T15:23:05.056Z",
+    "level1_routes": [
+      {
+        "method": "PUT",
+        "route": "/addresses/:id",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "General"
+        ],
+        "version": "default",
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "UPDATE",
+        "resource": "addresses",
+        "http_semantics": "Replace entire resource"
+      },
+      {
+        "method": "GET",
+        "route": "/admin/audit-events",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "Admin"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "LIST",
+        "resource": "audit-events",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "PATCH",
+        "route": "/admin/users/:id/role",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "User",
+          "Admin"
+        ],
+        "version": "default",
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "query_params": [],
+        "headers": [],
+        "payload": {
+          "role": "unknown"
+        },
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "UPDATE",
+        "resource": "role",
+        "http_semantics": "Partial update of resource"
+      },
+      {
+        "method": "GET",
+        "route": "/auth/debug-session",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "Auth"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [
+          {
+            "name": "as_user_id",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          }
+        ],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "LIST",
+        "resource": "debug-session",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "POST",
+        "route": "/auth/login",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "Auth"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [],
+        "headers": [],
+        "payload": {
+          "email": "string",
+          "password": "string"
+        },
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "CREATE",
+        "resource": "login",
+        "http_semantics": "Create resource or trigger action"
+      },
+      {
+        "method": "POST",
+        "route": "/auth/otp/request",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "Auth"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [],
+        "headers": [],
+        "payload": {
+          "email": "string",
+          "phone": "string"
+        },
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "CREATE",
+        "resource": "request",
+        "http_semantics": "Create resource or trigger action"
+      },
+      {
+        "method": "GET",
+        "route": "/catalog/items",
+        "auth_required": false,
+        "sensitive": false,
+        "tags": [
+          "Data",
+          "Catalog"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [
+          {
+            "name": "filter",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          },
+          {
+            "name": "q",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          },
+          {
+            "name": "tenant_id",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          }
+        ],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "LIST",
+        "resource": "items",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "POST",
+        "route": "/catalog/items",
+        "auth_required": false,
+        "sensitive": false,
+        "tags": [
+          "Data",
+          "Catalog"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [],
+        "headers": [],
+        "payload": {
+          "category": "unknown",
+          "internal_cost": "unknown",
+          "name": "unknown",
+          "price": "number",
+          "supplier_code": "unknown",
+          "tenant_id": "unknown"
+        },
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "CREATE",
+        "resource": "items",
+        "http_semantics": "Create resource or trigger action"
+      },
+      {
+        "method": "GET",
+        "route": "/catalog/items/:id",
+        "auth_required": false,
+        "sensitive": false,
+        "tags": [
+          "Data",
+          "Catalog"
+        ],
+        "version": "default",
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "READ",
+        "resource": "items",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "GET",
+        "route": "/community/posts",
+        "auth_required": false,
+        "sensitive": false,
+        "tags": [
+          "Content"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [
+          {
+            "name": "q",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          }
+        ],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "LIST",
+        "resource": "posts",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "POST",
+        "route": "/community/posts",
+        "auth_required": false,
+        "sensitive": false,
+        "tags": [
+          "Content"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [],
+        "headers": [],
+        "payload": {
+          "body": "unknown",
+          "title": "unknown",
+          "visibility": "unknown"
+        },
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "CREATE",
+        "resource": "posts",
+        "http_semantics": "Create resource or trigger action"
+      },
+      {
+        "method": "DELETE",
+        "route": "/community/posts/:id",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "Content"
+        ],
+        "version": "default",
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "DELETE",
+        "resource": "posts",
+        "http_semantics": "Remove resource"
+      },
+      {
+        "method": "GET",
+        "route": "/community/posts/:id",
+        "auth_required": false,
+        "sensitive": false,
+        "tags": [
+          "Content"
+        ],
+        "version": "default",
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "READ",
+        "resource": "posts",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "POST",
+        "route": "/community/posts/:id/comments",
+        "auth_required": false,
+        "sensitive": false,
+        "tags": [
+          "Content"
+        ],
+        "version": "default",
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "query_params": [],
+        "headers": [],
+        "payload": {
+          "body": "unknown"
+        },
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "CREATE",
+        "resource": "comments",
+        "http_semantics": "Create resource or trigger action"
+      },
+      {
+        "method": "GET",
+        "route": "/debug/error-leak",
+        "auth_required": false,
+        "sensitive": false,
+        "tags": [
+          "General"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "LIST",
+        "resource": "error-leak",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "GET",
+        "route": "/health",
+        "auth_required": false,
+        "sensitive": false,
+        "tags": [
+          "Health"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved"
+        ],
+        "is_crud": "LIST",
+        "resource": "health",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "GET",
+        "route": "/orders",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "Finance"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [
+          {
+            "name": "all",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          }
+        ],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "LIST",
+        "resource": "orders",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "GET",
+        "route": "/orders/:id",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "Finance"
+        ],
+        "version": "default",
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "READ",
+        "resource": "orders",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "POST",
+        "route": "/orders/:id/apply-discount",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "Finance"
+        ],
+        "version": "default",
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "query_params": [],
+        "headers": [],
+        "payload": {
+          "discount": "number"
+        },
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "CREATE",
+        "resource": "apply-discount",
+        "http_semantics": "Create resource or trigger action"
+      },
+      {
+        "method": "POST",
+        "route": "/orders/:id/status",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "Finance",
+          "Health"
+        ],
+        "version": "default",
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "query_params": [],
+        "headers": [],
+        "payload": {
+          "status": "unknown"
+        },
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "CREATE",
+        "resource": "status",
+        "http_semantics": "Create resource or trigger action"
+      },
+      {
+        "method": "GET",
+        "route": "/tenant/:tenantId/notes",
+        "auth_required": false,
+        "sensitive": false,
+        "tags": [
+          "General"
+        ],
+        "version": "default",
+        "path_params": [
+          {
+            "name": "tenantId",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "READ",
+        "resource": "notes",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "GET",
+        "route": "/users/:id/profile",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "User"
+        ],
+        "version": "default",
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "READ",
+        "resource": "profile",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "GET",
+        "route": "/users/me/addresses",
+        "auth_required": false,
+        "sensitive": false,
+        "tags": [
+          "User"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "LIST",
+        "resource": "addresses",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "GET",
+        "route": "/users/me/profile",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "User"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [],
+        "headers": [],
+        "payload": {},
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "LIST",
+        "resource": "profile",
+        "http_semantics": "Read data — should not modify state"
+      },
+      {
+        "method": "PUT",
+        "route": "/users/me/profile",
+        "auth_required": false,
+        "sensitive": true,
+        "tags": [
+          "User",
+          "Admin"
+        ],
+        "version": "default",
+        "path_params": [],
+        "query_params": [],
+        "headers": [],
+        "payload": {
+          "is_admin": "boolean",
+          "role": "unknown"
+        },
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "unresolved": [
+          "inline_wrapper_target_unresolved",
+          "unmounted_route_fallback"
+        ],
+        "is_crud": "UPDATE",
+        "resource": "profile",
+        "http_semantics": "Replace entire resource"
+      }
+    ],
+    "level2_schemas": {
+      "PUT /addresses/:id": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "GET /admin/audit-events": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "PATCH /admin/users/:id/role": {
+        "payload_fields": {
+          "role": "unknown"
+        },
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "response_shape": null,
+        "required_fields": [
+          "role"
+        ],
+        "optional_fields": []
+      },
+      "GET /auth/debug-session": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [
+          {
+            "name": "as_user_id",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          }
+        ],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "POST /auth/login": {
+        "payload_fields": {
+          "email": "string",
+          "password": "string"
+        },
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [
+          "email",
+          "password"
+        ],
+        "optional_fields": []
+      },
+      "POST /auth/otp/request": {
+        "payload_fields": {
+          "email": "string",
+          "phone": "string"
+        },
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [
+          "email",
+          "phone"
+        ],
+        "optional_fields": []
+      },
+      "GET /catalog/items": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [
+          {
+            "name": "filter",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          },
+          {
+            "name": "q",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          },
+          {
+            "name": "tenant_id",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          }
+        ],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "POST /catalog/items": {
+        "payload_fields": {
+          "category": "unknown",
+          "internal_cost": "unknown",
+          "name": "unknown",
+          "price": "number",
+          "supplier_code": "unknown",
+          "tenant_id": "unknown"
+        },
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [
+          "category",
+          "internal_cost",
+          "name",
+          "price",
+          "supplier_code",
+          "tenant_id"
+        ],
+        "optional_fields": []
+      },
+      "GET /catalog/items/:id": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "GET /community/posts": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [
+          {
+            "name": "q",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          }
+        ],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "POST /community/posts": {
+        "payload_fields": {
+          "body": "unknown",
+          "title": "unknown",
+          "visibility": "unknown"
+        },
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [
+          "body",
+          "title",
+          "visibility"
+        ],
+        "optional_fields": []
+      },
+      "DELETE /community/posts/:id": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "GET /community/posts/:id": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "POST /community/posts/:id/comments": {
+        "payload_fields": {
+          "body": "unknown"
+        },
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "response_shape": null,
+        "required_fields": [
+          "body"
+        ],
+        "optional_fields": []
+      },
+      "GET /debug/error-leak": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "GET /health": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "GET /orders": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [
+          {
+            "name": "all",
+            "type": "unknown",
+            "required": false,
+            "source": "route:inline_handler"
+          }
+        ],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "GET /orders/:id": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "POST /orders/:id/apply-discount": {
+        "payload_fields": {
+          "discount": "number"
+        },
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "response_shape": null,
+        "required_fields": [
+          "discount"
+        ],
+        "optional_fields": []
+      },
+      "POST /orders/:id/status": {
+        "payload_fields": {
+          "status": "unknown"
+        },
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "response_shape": null,
+        "required_fields": [
+          "status"
+        ],
+        "optional_fields": []
+      },
+      "GET /tenant/:tenantId/notes": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [
+          {
+            "name": "tenantId",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "GET /users/:id/profile": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [
+          {
+            "name": "id",
+            "type": "unknown",
+            "required": true,
+            "source": "route:inline_handler"
+          }
+        ],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "GET /users/me/addresses": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "GET /users/me/profile": {
+        "payload_fields": null,
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [],
+        "optional_fields": []
+      },
+      "PUT /users/me/profile": {
+        "payload_fields": {
+          "is_admin": "boolean",
+          "role": "unknown"
+        },
+        "validator_rules": null,
+        "query_params": [],
+        "path_params": [],
+        "response_shape": null,
+        "required_fields": [
+          "is_admin",
+          "role"
+        ],
+        "optional_fields": []
+      }
+    },
+    "level3_callgraph": {
+      "PUT /addresses/:id": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /admin/audit-events": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "PATCH /admin/users/:id/role": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /auth/debug-session": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "POST /auth/login": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "POST /auth/otp/request": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /catalog/items": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "POST /catalog/items": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /catalog/items/:id": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /community/posts": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "POST /community/posts": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "DELETE /community/posts/:id": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /community/posts/:id": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "POST /community/posts/:id/comments": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /debug/error-leak": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /health": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /orders": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /orders/:id": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "POST /orders/:id/apply-discount": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "POST /orders/:id/status": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /tenant/:tenantId/notes": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /users/:id/profile": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /users/me/addresses": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "GET /users/me/profile": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "PUT /users/me/profile": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      }
+    },
+    "level4_business_logic": {},
+    "level5_architecture": {
+      "services": [
+        {
+          "name": "ms-soco-public-benchmark-vulnlab",
+          "version": "0.1.0",
+          "main": "src/server.js",
+          "scripts": [
+            "start",
+            "seed",
+            "inventory",
+            "evaluate",
+            "learn",
+            "test:smoke"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "shared_auth": null,
+      "env_vars": [
+        {
+          "name": "VULN_MODE",
+          "purpose": "config",
+          "file": "src/lib/safety-mode.js"
+        },
+        {
+          "name": "PORT",
+          "purpose": "server_config",
+          "file": "src/server.js"
+        },
+        {
+          "name": "HOST",
+          "purpose": "service_url",
+          "file": "src/server.js"
+        },
+        {
+          "name": "SHOW_STACKS",
+          "purpose": "config",
+          "file": "src/server.js"
+        }
+      ],
+      "external_calls": [],
+      "framework": "Node.js"
+    },
+    "level6_database": {
+      "orm": null,
+      "models": {},
+      "summary": []
+    },
+    "endpoint_intelligence": {
+      "PUT /addresses/:id": {
+        "method": "PUT",
+        "path": "/addresses/:id",
+        "auth_required": false,
+        "crud": "UPDATE",
+        "resource": "addresses",
+        "tags": [
+          "General"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /admin/audit-events": {
+        "method": "GET",
+        "path": "/admin/audit-events",
+        "auth_required": false,
+        "crud": "LIST",
+        "resource": "audit-events",
+        "tags": [
+          "Admin"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "PATCH /admin/users/:id/role": {
+        "method": "PATCH",
+        "path": "/admin/users/:id/role",
+        "auth_required": false,
+        "crud": "UPDATE",
+        "resource": "role",
+        "tags": [
+          "User",
+          "Admin"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [
+          "role"
+        ],
+        "optional": [],
+        "payload_shape": {
+          "role": "unknown"
+        },
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /auth/debug-session": {
+        "method": "GET",
+        "path": "/auth/debug-session",
+        "auth_required": false,
+        "crud": "LIST",
+        "resource": "debug-session",
+        "tags": [
+          "Auth"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "POST /auth/login": {
+        "method": "POST",
+        "path": "/auth/login",
+        "auth_required": false,
+        "crud": "CREATE",
+        "resource": "login",
+        "tags": [
+          "Auth"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [
+          "email",
+          "password"
+        ],
+        "optional": [],
+        "payload_shape": {
+          "email": "string",
+          "password": "string"
+        },
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "POST /auth/otp/request": {
+        "method": "POST",
+        "path": "/auth/otp/request",
+        "auth_required": false,
+        "crud": "CREATE",
+        "resource": "request",
+        "tags": [
+          "Auth"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [
+          "email",
+          "phone"
+        ],
+        "optional": [],
+        "payload_shape": {
+          "email": "string",
+          "phone": "string"
+        },
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /catalog/items": {
+        "method": "GET",
+        "path": "/catalog/items",
+        "auth_required": false,
+        "crud": "LIST",
+        "resource": "items",
+        "tags": [
+          "Data",
+          "Catalog"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "POST /catalog/items": {
+        "method": "POST",
+        "path": "/catalog/items",
+        "auth_required": false,
+        "crud": "CREATE",
+        "resource": "items",
+        "tags": [
+          "Data",
+          "Catalog"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [
+          "category",
+          "internal_cost",
+          "name",
+          "price",
+          "supplier_code",
+          "tenant_id"
+        ],
+        "optional": [],
+        "payload_shape": {
+          "category": "unknown",
+          "internal_cost": "unknown",
+          "name": "unknown",
+          "price": "number",
+          "supplier_code": "unknown",
+          "tenant_id": "unknown"
+        },
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /catalog/items/:id": {
+        "method": "GET",
+        "path": "/catalog/items/:id",
+        "auth_required": false,
+        "crud": "READ",
+        "resource": "items",
+        "tags": [
+          "Data",
+          "Catalog"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /community/posts": {
+        "method": "GET",
+        "path": "/community/posts",
+        "auth_required": false,
+        "crud": "LIST",
+        "resource": "posts",
+        "tags": [
+          "Content"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "POST /community/posts": {
+        "method": "POST",
+        "path": "/community/posts",
+        "auth_required": false,
+        "crud": "CREATE",
+        "resource": "posts",
+        "tags": [
+          "Content"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [
+          "body",
+          "title",
+          "visibility"
+        ],
+        "optional": [],
+        "payload_shape": {
+          "body": "unknown",
+          "title": "unknown",
+          "visibility": "unknown"
+        },
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "DELETE /community/posts/:id": {
+        "method": "DELETE",
+        "path": "/community/posts/:id",
+        "auth_required": false,
+        "crud": "DELETE",
+        "resource": "posts",
+        "tags": [
+          "Content"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /community/posts/:id": {
+        "method": "GET",
+        "path": "/community/posts/:id",
+        "auth_required": false,
+        "crud": "READ",
+        "resource": "posts",
+        "tags": [
+          "Content"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "POST /community/posts/:id/comments": {
+        "method": "POST",
+        "path": "/community/posts/:id/comments",
+        "auth_required": false,
+        "crud": "CREATE",
+        "resource": "comments",
+        "tags": [
+          "Content"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [
+          "body"
+        ],
+        "optional": [],
+        "payload_shape": {
+          "body": "unknown"
+        },
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /debug/error-leak": {
+        "method": "GET",
+        "path": "/debug/error-leak",
+        "auth_required": false,
+        "crud": "LIST",
+        "resource": "error-leak",
+        "tags": [
+          "General"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /health": {
+        "method": "GET",
+        "path": "/health",
+        "auth_required": false,
+        "crud": "LIST",
+        "resource": "health",
+        "tags": [
+          "Health"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /orders": {
+        "method": "GET",
+        "path": "/orders",
+        "auth_required": false,
+        "crud": "LIST",
+        "resource": "orders",
+        "tags": [
+          "Finance"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /orders/:id": {
+        "method": "GET",
+        "path": "/orders/:id",
+        "auth_required": false,
+        "crud": "READ",
+        "resource": "orders",
+        "tags": [
+          "Finance"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "POST /orders/:id/apply-discount": {
+        "method": "POST",
+        "path": "/orders/:id/apply-discount",
+        "auth_required": false,
+        "crud": "CREATE",
+        "resource": "apply-discount",
+        "tags": [
+          "Finance"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [
+          "discount"
+        ],
+        "optional": [],
+        "payload_shape": {
+          "discount": "number"
+        },
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "POST /orders/:id/status": {
+        "method": "POST",
+        "path": "/orders/:id/status",
+        "auth_required": false,
+        "crud": "CREATE",
+        "resource": "status",
+        "tags": [
+          "Finance",
+          "Health"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [
+          "status"
+        ],
+        "optional": [],
+        "payload_shape": {
+          "status": "unknown"
+        },
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /tenant/:tenantId/notes": {
+        "method": "GET",
+        "path": "/tenant/:tenantId/notes",
+        "auth_required": false,
+        "crud": "READ",
+        "resource": "notes",
+        "tags": [
+          "General"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /users/:id/profile": {
+        "method": "GET",
+        "path": "/users/:id/profile",
+        "auth_required": false,
+        "crud": "READ",
+        "resource": "profile",
+        "tags": [
+          "User"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /users/me/addresses": {
+        "method": "GET",
+        "path": "/users/me/addresses",
+        "auth_required": false,
+        "crud": "LIST",
+        "resource": "addresses",
+        "tags": [
+          "User"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "GET /users/me/profile": {
+        "method": "GET",
+        "path": "/users/me/profile",
+        "auth_required": false,
+        "crud": "LIST",
+        "resource": "profile",
+        "tags": [
+          "User"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [],
+        "optional": [],
+        "payload_shape": null,
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      },
+      "PUT /users/me/profile": {
+        "method": "PUT",
+        "path": "/users/me/profile",
+        "auth_required": false,
+        "crud": "UPDATE",
+        "resource": "profile",
+        "tags": [
+          "User",
+          "Admin"
+        ],
+        "controller_file": null,
+        "controller_function": null,
+        "service_file": null,
+        "service_function": null,
+        "validator": null,
+        "required": [
+          "is_admin",
+          "role"
+        ],
+        "optional": [],
+        "payload_shape": {
+          "is_admin": "boolean",
+          "role": "unknown"
+        },
+        "db_operations": [],
+        "db_targets": [],
+        "errors_handled": false,
+        "db_model": null
+      }
+    }
+  },
+  "endpoint_intelligence": {
+    "PUT /addresses/:id": {
+      "method": "PUT",
+      "path": "/addresses/:id",
+      "auth_required": false,
+      "crud": "UPDATE",
+      "resource": "addresses",
+      "tags": [
+        "General"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /admin/audit-events": {
+      "method": "GET",
+      "path": "/admin/audit-events",
+      "auth_required": false,
+      "crud": "LIST",
+      "resource": "audit-events",
+      "tags": [
+        "Admin"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "PATCH /admin/users/:id/role": {
+      "method": "PATCH",
+      "path": "/admin/users/:id/role",
+      "auth_required": false,
+      "crud": "UPDATE",
+      "resource": "role",
+      "tags": [
+        "User",
+        "Admin"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [
+        "role"
+      ],
+      "optional": [],
+      "payload_shape": {
+        "role": "unknown"
+      },
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /auth/debug-session": {
+      "method": "GET",
+      "path": "/auth/debug-session",
+      "auth_required": false,
+      "crud": "LIST",
+      "resource": "debug-session",
+      "tags": [
+        "Auth"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "POST /auth/login": {
+      "method": "POST",
+      "path": "/auth/login",
+      "auth_required": false,
+      "crud": "CREATE",
+      "resource": "login",
+      "tags": [
+        "Auth"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [
+        "email",
+        "password"
+      ],
+      "optional": [],
+      "payload_shape": {
+        "email": "string",
+        "password": "string"
+      },
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "POST /auth/otp/request": {
+      "method": "POST",
+      "path": "/auth/otp/request",
+      "auth_required": false,
+      "crud": "CREATE",
+      "resource": "request",
+      "tags": [
+        "Auth"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [
+        "email",
+        "phone"
+      ],
+      "optional": [],
+      "payload_shape": {
+        "email": "string",
+        "phone": "string"
+      },
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /catalog/items": {
+      "method": "GET",
+      "path": "/catalog/items",
+      "auth_required": false,
+      "crud": "LIST",
+      "resource": "items",
+      "tags": [
+        "Data",
+        "Catalog"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "POST /catalog/items": {
+      "method": "POST",
+      "path": "/catalog/items",
+      "auth_required": false,
+      "crud": "CREATE",
+      "resource": "items",
+      "tags": [
+        "Data",
+        "Catalog"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [
+        "category",
+        "internal_cost",
+        "name",
+        "price",
+        "supplier_code",
+        "tenant_id"
+      ],
+      "optional": [],
+      "payload_shape": {
+        "category": "unknown",
+        "internal_cost": "unknown",
+        "name": "unknown",
+        "price": "number",
+        "supplier_code": "unknown",
+        "tenant_id": "unknown"
+      },
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /catalog/items/:id": {
+      "method": "GET",
+      "path": "/catalog/items/:id",
+      "auth_required": false,
+      "crud": "READ",
+      "resource": "items",
+      "tags": [
+        "Data",
+        "Catalog"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /community/posts": {
+      "method": "GET",
+      "path": "/community/posts",
+      "auth_required": false,
+      "crud": "LIST",
+      "resource": "posts",
+      "tags": [
+        "Content"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "POST /community/posts": {
+      "method": "POST",
+      "path": "/community/posts",
+      "auth_required": false,
+      "crud": "CREATE",
+      "resource": "posts",
+      "tags": [
+        "Content"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [
+        "body",
+        "title",
+        "visibility"
+      ],
+      "optional": [],
+      "payload_shape": {
+        "body": "unknown",
+        "title": "unknown",
+        "visibility": "unknown"
+      },
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "DELETE /community/posts/:id": {
+      "method": "DELETE",
+      "path": "/community/posts/:id",
+      "auth_required": false,
+      "crud": "DELETE",
+      "resource": "posts",
+      "tags": [
+        "Content"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /community/posts/:id": {
+      "method": "GET",
+      "path": "/community/posts/:id",
+      "auth_required": false,
+      "crud": "READ",
+      "resource": "posts",
+      "tags": [
+        "Content"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "POST /community/posts/:id/comments": {
+      "method": "POST",
+      "path": "/community/posts/:id/comments",
+      "auth_required": false,
+      "crud": "CREATE",
+      "resource": "comments",
+      "tags": [
+        "Content"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [
+        "body"
+      ],
+      "optional": [],
+      "payload_shape": {
+        "body": "unknown"
+      },
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /debug/error-leak": {
+      "method": "GET",
+      "path": "/debug/error-leak",
+      "auth_required": false,
+      "crud": "LIST",
+      "resource": "error-leak",
+      "tags": [
+        "General"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /health": {
+      "method": "GET",
+      "path": "/health",
+      "auth_required": false,
+      "crud": "LIST",
+      "resource": "health",
+      "tags": [
+        "Health"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /orders": {
+      "method": "GET",
+      "path": "/orders",
+      "auth_required": false,
+      "crud": "LIST",
+      "resource": "orders",
+      "tags": [
+        "Finance"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /orders/:id": {
+      "method": "GET",
+      "path": "/orders/:id",
+      "auth_required": false,
+      "crud": "READ",
+      "resource": "orders",
+      "tags": [
+        "Finance"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "POST /orders/:id/apply-discount": {
+      "method": "POST",
+      "path": "/orders/:id/apply-discount",
+      "auth_required": false,
+      "crud": "CREATE",
+      "resource": "apply-discount",
+      "tags": [
+        "Finance"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [
+        "discount"
+      ],
+      "optional": [],
+      "payload_shape": {
+        "discount": "number"
+      },
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "POST /orders/:id/status": {
+      "method": "POST",
+      "path": "/orders/:id/status",
+      "auth_required": false,
+      "crud": "CREATE",
+      "resource": "status",
+      "tags": [
+        "Finance",
+        "Health"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [
+        "status"
+      ],
+      "optional": [],
+      "payload_shape": {
+        "status": "unknown"
+      },
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /tenant/:tenantId/notes": {
+      "method": "GET",
+      "path": "/tenant/:tenantId/notes",
+      "auth_required": false,
+      "crud": "READ",
+      "resource": "notes",
+      "tags": [
+        "General"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /users/:id/profile": {
+      "method": "GET",
+      "path": "/users/:id/profile",
+      "auth_required": false,
+      "crud": "READ",
+      "resource": "profile",
+      "tags": [
+        "User"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /users/me/addresses": {
+      "method": "GET",
+      "path": "/users/me/addresses",
+      "auth_required": false,
+      "crud": "LIST",
+      "resource": "addresses",
+      "tags": [
+        "User"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "GET /users/me/profile": {
+      "method": "GET",
+      "path": "/users/me/profile",
+      "auth_required": false,
+      "crud": "LIST",
+      "resource": "profile",
+      "tags": [
+        "User"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [],
+      "optional": [],
+      "payload_shape": null,
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    },
+    "PUT /users/me/profile": {
+      "method": "PUT",
+      "path": "/users/me/profile",
+      "auth_required": false,
+      "crud": "UPDATE",
+      "resource": "profile",
+      "tags": [
+        "User",
+        "Admin"
+      ],
+      "controller_file": null,
+      "controller_function": null,
+      "service_file": null,
+      "service_function": null,
+      "validator": null,
+      "required": [
+        "is_admin",
+        "role"
+      ],
+      "optional": [],
+      "payload_shape": {
+        "is_admin": "boolean",
+        "role": "unknown"
+      },
+      "db_operations": [],
+      "db_targets": [],
+      "errors_handled": false,
+      "db_model": null
+    }
+  },
+  "endpoint_map": {
+    "PUT /addresses/:id": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "tags": [
+        "General"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /admin/audit-events": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "Admin"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "PATCH /admin/users/:id/role": {
+      "validator": {
+        "role": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "role"
+      ],
+      "test_data": [],
+      "payload": {
+        "role": "unknown"
+      },
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "tags": [
+        "User",
+        "Admin"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /auth/debug-session": {
+      "validator": null,
+      "model_fields": [
+        "as_user_id"
+      ],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [
+        {
+          "name": "as_user_id",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        }
+      ],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "Auth"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "POST /auth/login": {
+      "validator": {
+        "email": {
+          "type": "string",
+          "required": true,
+          "example": "string"
+        },
+        "password": {
+          "type": "string",
+          "required": true,
+          "example": "string"
+        }
+      },
+      "model_fields": [
+        "email",
+        "password"
+      ],
+      "test_data": [],
+      "payload": {
+        "email": "string",
+        "password": "string"
+      },
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "Auth"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "POST /auth/otp/request": {
+      "validator": {
+        "email": {
+          "type": "string",
+          "required": true,
+          "example": "string"
+        },
+        "phone": {
+          "type": "string",
+          "required": true,
+          "example": "string"
+        }
+      },
+      "model_fields": [
+        "email",
+        "phone"
+      ],
+      "test_data": [],
+      "payload": {
+        "email": "string",
+        "phone": "string"
+      },
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "Auth"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /catalog/items": {
+      "validator": null,
+      "model_fields": [
+        "filter",
+        "q",
+        "tenant_id"
+      ],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [
+        {
+          "name": "filter",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        },
+        {
+          "name": "q",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        },
+        {
+          "name": "tenant_id",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        }
+      ],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "Data",
+        "Catalog"
+      ],
+      "sensitive": false,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "POST /catalog/items": {
+      "validator": {
+        "category": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "internal_cost": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "price": {
+          "type": "string",
+          "required": true,
+          "example": "number"
+        },
+        "supplier_code": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "tenant_id": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "category",
+        "internal_cost",
+        "name",
+        "price",
+        "supplier_code",
+        "tenant_id"
+      ],
+      "test_data": [],
+      "payload": {
+        "category": "unknown",
+        "internal_cost": "unknown",
+        "name": "unknown",
+        "price": "number",
+        "supplier_code": "unknown",
+        "tenant_id": "unknown"
+      },
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "Data",
+        "Catalog"
+      ],
+      "sensitive": false,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /catalog/items/:id": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "tags": [
+        "Data",
+        "Catalog"
+      ],
+      "sensitive": false,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /community/posts": {
+      "validator": null,
+      "model_fields": [
+        "q"
+      ],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [
+        {
+          "name": "q",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        }
+      ],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "Content"
+      ],
+      "sensitive": false,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "POST /community/posts": {
+      "validator": {
+        "body": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        },
+        "visibility": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "body",
+        "title",
+        "visibility"
+      ],
+      "test_data": [],
+      "payload": {
+        "body": "unknown",
+        "title": "unknown",
+        "visibility": "unknown"
+      },
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "Content"
+      ],
+      "sensitive": false,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "DELETE /community/posts/:id": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "tags": [
+        "Content"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /community/posts/:id": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "tags": [
+        "Content"
+      ],
+      "sensitive": false,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "POST /community/posts/:id/comments": {
+      "validator": {
+        "body": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "body"
+      ],
+      "test_data": [],
+      "payload": {
+        "body": "unknown"
+      },
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "tags": [
+        "Content"
+      ],
+      "sensitive": false,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /debug/error-leak": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "General"
+      ],
+      "sensitive": false,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /health": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "Health"
+      ],
+      "sensitive": false,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /orders": {
+      "validator": null,
+      "model_fields": [
+        "all"
+      ],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [
+        {
+          "name": "all",
+          "type": "unknown",
+          "required": false,
+          "source": "route:inline_handler"
+        }
+      ],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "Finance"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /orders/:id": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "tags": [
+        "Finance"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "POST /orders/:id/apply-discount": {
+      "validator": {
+        "discount": {
+          "type": "string",
+          "required": true,
+          "example": "number"
+        }
+      },
+      "model_fields": [
+        "discount"
+      ],
+      "test_data": [],
+      "payload": {
+        "discount": "number"
+      },
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "tags": [
+        "Finance"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "POST /orders/:id/status": {
+      "validator": {
+        "status": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "status"
+      ],
+      "test_data": [],
+      "payload": {
+        "status": "unknown"
+      },
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "tags": [
+        "Finance",
+        "Health"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /tenant/:tenantId/notes": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [
+        {
+          "name": "tenantId",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "tags": [
+        "General"
+      ],
+      "sensitive": false,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /users/:id/profile": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [
+        {
+          "name": "id",
+          "type": "unknown",
+          "required": true,
+          "source": "route:inline_handler"
+        }
+      ],
+      "headers": [],
+      "tags": [
+        "User"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /users/me/addresses": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "User"
+      ],
+      "sensitive": false,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "GET /users/me/profile": {
+      "validator": null,
+      "model_fields": [],
+      "test_data": [],
+      "payload": {},
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "User"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    },
+    "PUT /users/me/profile": {
+      "validator": {
+        "is_admin": {
+          "type": "string",
+          "required": true,
+          "example": "boolean"
+        },
+        "role": {
+          "type": "string",
+          "required": true,
+          "example": "unknown"
+        }
+      },
+      "model_fields": [
+        "is_admin",
+        "role"
+      ],
+      "test_data": [],
+      "payload": {
+        "is_admin": "boolean",
+        "role": "unknown"
+      },
+      "auth_required": false,
+      "query_params": [],
+      "path_params": [],
+      "headers": [],
+      "tags": [
+        "User",
+        "Admin"
+      ],
+      "sensitive": true,
+      "controller_file": null,
+      "service_file": null,
+      "code_flow": {
+        "calls": [],
+        "db_operations": [],
+        "returns": null,
+        "errors_handled": false
+      },
+      "db_model": null,
+      "business_summary": null
+    }
+  }
+}

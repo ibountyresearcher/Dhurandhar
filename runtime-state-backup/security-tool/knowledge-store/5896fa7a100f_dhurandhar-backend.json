@@ -1,0 +1,160 @@
+{
+  "id": "5896fa7a100f_dhurandhar-backend",
+  "repo_name": "dhurandhar-backend",
+  "root_path": "/Users/sociolla/Documents/backend/output_file/Dhurandhar/edit-files/dhurandhar-backend",
+  "scanned_at": "2026-04-12T04:46:26.276Z",
+  "stats": {
+    "total_routes": 0,
+    "methods": {
+      "GET": 0,
+      "POST": 0,
+      "PUT": 0,
+      "PATCH": 0,
+      "DELETE": 0,
+      "HEAD": 0,
+      "OPTIONS": 0
+    },
+    "auth_required_routes": 0,
+    "public_routes": 0,
+    "sensitive_routes": 0,
+    "by_tag": {},
+    "by_version": {}
+  },
+  "architecture": {
+    "services": [
+      {
+        "name": "rate_limit_ultimate",
+        "version": "1.0.0",
+        "main": "server.js",
+        "scripts": [
+          "test",
+          "start"
+        ]
+      }
+    ],
+    "dependencies": [],
+    "shared_auth": {
+      "file": "tools/security-tool/engine/ai/CodeIntelligence.js",
+      "type": "passport",
+      "secret": "hardcoded_risk"
+    },
+    "env_vars": [
+      {
+        "name": "OLLAMA_HOST",
+        "purpose": "service_url",
+        "file": "tools/security-tool/engine/ai/ModelClient.js"
+      },
+      {
+        "name": "OLLAMA_PORT",
+        "purpose": "server_config",
+        "file": "tools/security-tool/engine/ai/ModelClient.js"
+      },
+      {
+        "name": "OLLAMA_MODEL",
+        "purpose": "config",
+        "file": "tools/security-tool/engine/ai/ModelClient.js"
+      },
+      {
+        "name": "DHURANDHAR_DATA_DIR",
+        "purpose": "config",
+        "file": "tools/security-tool/engine/data-dir.js"
+      },
+      {
+        "name": "APPDATA",
+        "purpose": "config",
+        "file": "tools/security-tool/engine/data-dir.js"
+      },
+      {
+        "name": "XDG_DATA_HOME",
+        "purpose": "config",
+        "file": "tools/security-tool/engine/data-dir.js"
+      }
+    ],
+    "external_calls": [],
+    "framework": "Node.js",
+    "entry_points": [],
+    "total_files": 34,
+    "route_files": 0,
+    "has_tests": false
+  },
+  "routes": [],
+  "code_intelligence": {
+    "ok": true,
+    "root_path": "/Users/sociolla/Documents/backend/output_file/Dhurandhar/edit-files/dhurandhar-backend",
+    "repo_name": "dhurandhar-backend",
+    "analyzed_at": "2026-04-12T04:46:26.259Z",
+    "level1_routes": [],
+    "level2_schemas": {},
+    "level3_callgraph": {},
+    "level4_business_logic": {},
+    "level5_architecture": {
+      "services": [
+        {
+          "name": "rate_limit_ultimate",
+          "version": "1.0.0",
+          "main": "server.js",
+          "scripts": [
+            "test",
+            "start"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "shared_auth": {
+        "file": "tools/security-tool/engine/ai/CodeIntelligence.js",
+        "type": "passport",
+        "secret": "hardcoded_risk"
+      },
+      "env_vars": [
+        {
+          "name": "OLLAMA_HOST",
+          "purpose": "service_url",
+          "file": "tools/security-tool/engine/ai/ModelClient.js"
+        },
+        {
+          "name": "OLLAMA_PORT",
+          "purpose": "server_config",
+          "file": "tools/security-tool/engine/ai/ModelClient.js"
+        },
+        {
+          "name": "OLLAMA_MODEL",
+          "purpose": "config",
+          "file": "tools/security-tool/engine/ai/ModelClient.js"
+        },
+        {
+          "name": "DHURANDHAR_DATA_DIR",
+          "purpose": "config",
+          "file": "tools/security-tool/engine/data-dir.js"
+        },
+        {
+          "name": "APPDATA",
+          "purpose": "config",
+          "file": "tools/security-tool/engine/data-dir.js"
+        },
+        {
+          "name": "XDG_DATA_HOME",
+          "purpose": "config",
+          "file": "tools/security-tool/engine/data-dir.js"
+        }
+      ],
+      "external_calls": [],
+      "framework": "Node.js"
+    },
+    "level6_database": {
+      "orm": "typeorm",
+      "models": {
+        "CodeIntelligence": {
+          "file": "tools/security-tool/engine/ai/CodeIntelligence.js",
+          "orm": "typeorm",
+          "fields": []
+        }
+      },
+      "summary": [
+        "CodeIntelligence (0 fields) in tools/security-tool/engine/ai/CodeIntelligence.js"
+      ]
+    },
+    "endpoint_intelligence": {}
+  },
+  "endpoint_intelligence": {},
+  "endpoint_map": {}
+}

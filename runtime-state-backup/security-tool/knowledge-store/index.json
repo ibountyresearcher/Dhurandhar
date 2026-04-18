@@ -1,0 +1,122 @@
+{
+  "5896fa7a100f_dhurandhar-backend": {
+    "id": "5896fa7a100f_dhurandhar-backend",
+    "repo_name": "dhurandhar-backend",
+    "root_path": "/Users/sociolla/Documents/backend/output_file/Dhurandhar/edit-files/dhurandhar-backend",
+    "scanned_at": "2026-04-12T04:46:26.276Z",
+    "endpoint_count": 0,
+    "auth_routes": 0
+  },
+  "9f1fe2e146bb_ms-accounts": {
+    "id": "9f1fe2e146bb_ms-accounts",
+    "repo_name": "ms-accounts",
+    "root_path": "/Users/sociolla/Documents/backend/ms-accounts",
+    "scanned_at": "2026-04-13T21:26:14.794Z",
+    "endpoint_count": 75,
+    "auth_routes": 71
+  },
+  "cf78064c84b8_ms-soco-public-api": {
+    "id": "cf78064c84b8_ms-soco-public-api",
+    "repo_name": "ms-soco-public-api",
+    "root_path": "/Users/sociolla/Documents/backend/ms-soco-public-api",
+    "scanned_at": "2026-04-18T07:12:20.917Z",
+    "endpoint_count": 542,
+    "auth_routes": 231
+  },
+  "9806ef4a49f6_ms-cart": {
+    "id": "9806ef4a49f6_ms-cart",
+    "repo_name": "ms-cart",
+    "root_path": "/Users/sociolla/Documents/backend/ms-cart",
+    "scanned_at": "2026-04-17T15:22:32.772Z",
+    "endpoint_count": 109,
+    "auth_routes": 1
+  },
+  "fec694f396a1_ms-soco-public-benchmark-vulnlab": {
+    "id": "fec694f396a1_ms-soco-public-benchmark-vulnlab",
+    "repo_name": "ms-soco-public-benchmark-vulnlab",
+    "root_path": "/Users/sociolla/Documents/backend/output_file/Dhurandhar/ms-soco-public-benchmark-vulnlab",
+    "scanned_at": "2026-04-14T18:25:46.565Z",
+    "endpoint_count": 25,
+    "auth_routes": 19
+  },
+  "07f951bc0940_ms-reviews": {
+    "id": "07f951bc0940_ms-reviews",
+    "repo_name": "ms-reviews",
+    "root_path": "/Users/sociolla/Documents/backend/ms-reviews",
+    "scanned_at": "2026-04-13T09:48:33.292Z",
+    "endpoint_count": 39,
+    "auth_routes": 38
+  },
+  "e982e07a296e_qa-automation": {
+    "id": "e982e07a296e_qa-automation",
+    "repo_name": "qa-automation",
+    "root_path": "/Users/sociolla/qa-automation",
+    "scanned_at": "2026-04-13T13:19:38.211Z",
+    "endpoint_count": 0,
+    "auth_routes": 0
+  },
+  "8e782932cee4_ms-affiliates": {
+    "id": "8e782932cee4_ms-affiliates",
+    "repo_name": "ms-affiliates",
+    "root_path": "/Users/sociolla/Documents/backend/ms-affiliates",
+    "scanned_at": "2026-04-13T21:26:14.859Z",
+    "endpoint_count": 39,
+    "auth_routes": 37
+  },
+  "95c59537dd33_ms-voucher": {
+    "id": "95c59537dd33_ms-voucher",
+    "repo_name": "ms-voucher",
+    "root_path": "/Users/sociolla/Documents/backend/ms-voucher",
+    "scanned_at": "2026-04-13T21:26:15.090Z",
+    "endpoint_count": 56,
+    "auth_routes": 54
+  },
+  "93656207d05b_ms-orders": {
+    "id": "93656207d05b_ms-orders",
+    "repo_name": "ms-orders",
+    "root_path": "/Users/sociolla/Documents/backend/ms-orders",
+    "scanned_at": "2026-04-13T21:26:15.861Z",
+    "endpoint_count": 116,
+    "auth_routes": 115
+  },
+  "dfecd9c68b3a_qa-automation": {
+    "id": "dfecd9c68b3a_qa-automation",
+    "repo_name": "qa-automation",
+    "root_path": "/Users/sociolla/Documents/backend/output_file/Dhurandhar/qa-automation",
+    "scanned_at": "2026-04-14T19:44:46.514Z",
+    "endpoint_count": 159,
+    "auth_routes": 15
+  },
+  "b21095a237e1_qa-automation": {
+    "id": "b21095a237e1_qa-automation",
+    "repo_name": "qa-automation",
+    "root_path": "/Users/sociolla/Documents/backend/qa-automation",
+    "scanned_at": "2026-04-18T05:05:53.408Z",
+    "endpoint_count": 0,
+    "auth_routes": 0
+  },
+  "6fe1dd1d9cae_ms-sociolla-public-api": {
+    "id": "6fe1dd1d9cae_ms-sociolla-public-api",
+    "repo_name": "ms-sociolla-public-api",
+    "root_path": "/Users/sociolla/Documents/backend/ms-sociolla-public-api",
+    "scanned_at": "2026-04-17T08:10:19.193Z",
+    "endpoint_count": 127,
+    "auth_routes": 5
+  },
+  "cf7c8267c241_ms-soco-public-benchmark-vulnlab": {
+    "id": "cf7c8267c241_ms-soco-public-benchmark-vulnlab",
+    "repo_name": "ms-soco-public-benchmark-vulnlab",
+    "root_path": "/Users/sociolla/Documents/backend/output_file/ms-soco-public-benchmark-vulnlab",
+    "scanned_at": "2026-04-17T15:23:05.059Z",
+    "endpoint_count": 25,
+    "auth_routes": 0
+  },
+  "4e2af67bd4f8_b2b-ms-catalog": {
+    "id": "4e2af67bd4f8_b2b-ms-catalog",
+    "repo_name": "b2b-ms-catalog",
+    "root_path": "/Users/sociolla/Documents/backend/b2b-ms-catalog",
+    "scanned_at": "2026-04-17T18:47:07.400Z",
+    "endpoint_count": 58,
+    "auth_routes": 0
+  }
+}
