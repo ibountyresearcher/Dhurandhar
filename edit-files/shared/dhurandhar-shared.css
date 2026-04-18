@@ -1,0 +1,263 @@
+/*
+ * Dhurandhar Design System — Shared CSS
+ * Injected into every tool at build time by prep-assets.js
+ * Source of truth: output_file/dhurandhar-shared.css
+ */
+
+/* ── DESIGN TOKENS ──────────────────────────────────────────────────────── */
+:root {
+    --bg-base:    #09111d;
+    --bg-surface: #112338;
+    --bg-input:   #0c1727;
+    --bg-header:  #0d1a2b;
+
+    --border:     rgba(110, 146, 176, 0.26);
+    --border-focus: #35d5b6;
+
+    --text:       #f2f8fd;
+    --text-muted: #a1b1c2;
+    --text-label: #7fc1ff;
+
+    --accent:     #35d5b6;
+    --accent-alt: #63d9cf;
+
+    --green:  #2ed573;
+    --red:    #ff4757;
+    --yellow: #ffa502;
+    --blue:   #5aacff;
+    --purple: #c084fc;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+
+    --font-mono: 'Consolas', 'Monaco', monospace;
+    --font-ui:   'Segoe UI', sans-serif;
+}
+
+/* ── RESET ──────────────────────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ── BODY ───────────────────────────────────────────────────────────────── */
+body {
+    font-family: var(--font-ui);
+    background:
+        radial-gradient(circle at top left, rgba(53, 213, 182, 0.10), transparent 26%),
+        radial-gradient(circle at top right, rgba(127, 193, 255, 0.08), transparent 24%),
+        linear-gradient(180deg, #08111c 0%, #09101a 100%);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* ── CARD ───────────────────────────────────────────────────────────────── */
+.card {
+    background: rgba(10, 20, 33, 0.50);
+    border: 1px solid rgba(110, 146, 176, 0.18);
+    box-shadow: 0 14px 34px rgba(3, 8, 14, 0.26);
+    backdrop-filter: blur(6px);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+.card h3 {
+    color: var(--accent-alt);
+    font-size: 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* ── GRID ───────────────────────────────────────────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr;             gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr;         gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr);      gap: 12px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr);      gap: 10px; }
+.grid-6 { display: grid; grid-template-columns: repeat(6, 1fr);      gap: 10px; }
+
+@media (max-width: 1200px) { .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 900px)  { .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px)  { .grid-2, .grid-3, .grid-4, .grid-5, .grid-6 { grid-template-columns: 1fr; } }
+
+/* ── FORM CONTROLS ──────────────────────────────────────────────────────── */
+.input-group {
+    margin-bottom: 12px;
+}
+.input-group label,
+label.dh-label {
+    display: block;
+    color: var(--text-label);
+    font-size: 10px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+input, textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(7, 16, 27, 0.55);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    outline: none;
+    transition: border-color .15s;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--border-focus); }
+input::placeholder, textarea::placeholder { color: #7990a6; }
+textarea { resize: vertical; min-height: 80px; }
+
+/* ── BUTTONS ────────────────────────────────────────────────────────────── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: var(--font-ui);
+}
+.btn:hover:not(:disabled)     { transform: translateY(-1px); filter: brightness(1.1); }
+.btn:disabled                 { opacity: .45; cursor: not-allowed; }
+.btn-primary   { background: linear-gradient(135deg, #00d4aa, #00b894); color: #000; }
+.btn-secondary { background: var(--bg-surface); color: var(--text); border: 1px solid var(--accent-alt); }
+.btn-danger    { background: var(--red);    color: #fff; }
+.btn-warning   { background: var(--yellow); color: #000; }
+.btn-success   { background: var(--green);  color: #000; }
+.btn-sm        { padding: 5px 10px; font-size: 10px; }
+.btn-full      { width: 100%; justify-content: center; padding: 12px; font-size: 13px; }
+
+/* ── BADGES ─────────────────────────────────────────────────────────────── */
+.badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .3px;
+}
+.badge-success { background: rgba(46,213,115,.15); color: var(--green);  border: 1px solid rgba(46,213,115,.4); }
+.badge-danger  { background: rgba(255,71,87,.15);  color: var(--red);    border: 1px solid rgba(255,71,87,.4); }
+.badge-warning { background: rgba(255,165,2,.15);  color: var(--yellow); border: 1px solid rgba(255,165,2,.4); }
+.badge-info    { background: rgba(90,172,255,.15);  color: var(--blue);   border: 1px solid rgba(90,172,255,.4); }
+.badge-accent  { background: rgba(0,212,170,.15);  color: var(--accent); border: 1px solid rgba(0,212,170,.4); }
+
+/* ── STATUS DOT ─────────────────────────────────────────────────────────── */
+.status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.status-dot.active,
+.status-dot.success { background: var(--green); }
+.status-dot.error,
+.status-dot.danger  { background: var(--red); }
+.status-dot.warning { background: var(--yellow); }
+.status-dot.inactive{ background: var(--text-muted); }
+
+/* ── CODE / TERMINAL ────────────────────────────────────────────────────── */
+.code-block {
+    background: rgba(4, 10, 18, 0.58);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #a8d8a8;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+/* ── HEADER (standard Dhurandhar header) ────────────────────────────────── */
+.dh-header {
+    background: rgba(8, 16, 28, 0.48);
+    border-bottom: 2px solid var(--accent);
+    backdrop-filter: blur(8px);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+.dh-header h1 {
+    color: var(--accent);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ── TABS ───────────────────────────────────────────────────────────────── */
+.dh-tabs {
+    display: flex;
+    background: rgba(8, 16, 28, 0.42);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+}
+.dh-tab {
+    padding: 11px 22px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 12px;
+    border-bottom: 3px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+    user-select: none;
+}
+.dh-tab:hover           { color: var(--accent-alt); background: rgba(78,205,196,.05); }
+.dh-tab.active          { color: var(--accent); border-bottom-color: var(--accent); background: rgba(0,212,170,.08); }
+.dh-tab-content         { display: none; }
+.dh-tab-content.active  { display: block; }
+
+/* ── STAT BOX ───────────────────────────────────────────────────────────── */
+.stat-box {
+    background: rgba(10, 20, 33, 0.46);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    text-align: center;
+}
+.stat-box .stat-val  { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1; }
+.stat-box .stat-lbl  { font-size: 9px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+.stat-box.green .stat-val  { color: var(--green); }
+.stat-box.red   .stat-val  { color: var(--red); }
+.stat-box.yellow .stat-val { color: var(--yellow); }
+.stat-box.blue  .stat-val  { color: var(--blue); }
+.stat-box.accent .stat-val { color: var(--accent); }
+
+/* ── SCROLLBAR ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar             { width: 6px; height: 6px; }
+::-webkit-scrollbar-track       { background: var(--bg-base); }
+::-webkit-scrollbar-thumb       { background: #2d3436; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #444f52; }
+
+/* ── UTILITY ────────────────────────────────────────────────────────────── */
+.text-accent  { color: var(--accent); }
+.text-muted   { color: var(--text-muted); }
+.text-success { color: var(--green); }
+.text-danger  { color: var(--red); }
+.text-warning { color: var(--yellow); }
+.text-center  { text-align: center; }
+.mt-8  { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mb-8  { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.flex  { display: flex; }
+.flex-center { display: flex; align-items: center; }
+.gap-8  { gap: 8px; }
+.gap-12 { gap: 12px; }
+.hidden { display: none !important; }

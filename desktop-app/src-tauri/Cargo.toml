@@ -1,0 +1,12 @@
+[package]
+name = "dhurandhar"
+version = "0.1.0"
+description = "Dhurandhar — desktop workspace for Rate Limiting, PII Leak Detection, and API Security Testing"
+authors = ["Sociolla"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

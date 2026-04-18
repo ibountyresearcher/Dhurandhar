@@ -1,0 +1,3514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PII Leak Detector - Sociolla API Scanner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1500px; margin: 0 auto; }
+
+        h1 { text-align: center; color: #00d4aa; margin-bottom: 5px; font-size: 28px; }
+        .subtitle { text-align: center; color: #888; margin-bottom: 25px; font-size: 14px; }
+
+        /* Cards */
+        .card {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #2d3436;
+        }
+        .card h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Grid Layout */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+
+        /* Inputs */
+        .input-group { margin-bottom: 15px; }
+        .input-group label {
+            display: block;
+            color: #74b9ff;
+            font-size: 12px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            background: #0f0f23;
+            border: 1px solid #2d3436;
+            border-radius: 8px;
+            color: #fff;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #00d4aa;
+        }
+        textarea { min-height: 150px; resize: vertical; }
+        input::placeholder, textarea::placeholder { color: #636e72; }
+
+        /* Checkboxes */
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: #0f0f23;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #ddd;
+            cursor: pointer;
+        }
+        .checkbox-item input { width: auto; cursor: pointer; }
+        .checkbox-item:hover { color: #4ecdc4; }
+
+        /* Tags */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #0f0f23;
+            padding: 15px;
+            border-radius: 8px;
+            min-height: 50px;
+        }
+        .tag {
+            background: #2d3436;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tag-remove {
+            cursor: pointer;
+            color: #ff4757;
+            font-weight: bold;
+        }
+        .tag-input {
+            flex: 1;
+            min-width: 150px;
+            background: transparent;
+            border: none;
+            color: #fff;
+            padding: 5px;
+        }
+        .tag-input:focus { outline: none; }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4aa 0%, #00b894 100%);
+            color: #000;
+            font-weight: bold;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0, 212, 170, 0.3); }
+        .btn-secondary { background: #2d3436; color: #fff; border: 1px solid #4ecdc4; }
+        .btn-secondary:hover { background: #4ecdc4; color: #000; }
+        .btn-danger { background: #ff4757; color: #fff; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-full { width: 100%; padding: 15px; font-size: 16px; }
+        .btn-row { display: flex; }
+        .btn-warning { background: #ffa502; color: #000; }
+        .btn-warning:hover { background: #e69500; }
+
+        /* Login Section */
+        .login-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: #0f0f23;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .status-dot.success { background: #2ed573; }
+        .status-dot.error { background: #ff4757; }
+        .status-dot.pending { background: #ffa502; }
+
+        /* Progress */
+        .progress-container { margin-bottom: 20px; }
+        .progress-bar {
+            height: 10px;
+            background: #0f0f23;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4aa, #4ecdc4);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .progress-text {
+            font-size: 13px;
+            color: #888;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+        }
+        .stat-card {
+            background: #0f0f23;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-card h2 { font-size: 32px; margin-bottom: 5px; }
+        .stat-card p { font-size: 11px; color: #888; text-transform: uppercase; }
+        .stat-total h2 { color: #4ecdc4; }
+        .stat-success h2 { color: #2ed573; }
+        .stat-fail h2 { color: #ff4757; }
+        .stat-email h2 { color: #74b9ff; }
+        .stat-phone h2 { color: #ffeaa7; }
+        .stat-sensitive h2 { color: #ff7675; }
+
+        /* Results Table */
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .results-table th, .results-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #2d3436;
+            font-size: 13px;
+        }
+        .results-table th {
+            background: #0f0f23;
+            color: #4ecdc4;
+            position: sticky;
+            top: 0;
+        }
+        .results-table tr:hover { background: rgba(78, 205, 196, 0.1); }
+        .results-table .type-email { color: #74b9ff; }
+        .results-table .type-phone { color: #ffeaa7; }
+        .results-table .type-ip { color: #a29bfe; }
+        .results-table .type-sensitive { color: #ff7675; }
+
+        .table-container {
+            max-height: 500px;
+            overflow-y: auto;
+            background: #0f0f23;
+            border-radius: 8px;
+        }
+
+        /* Endpoint Results */
+        .endpoint-result {
+            background: #0f0f23;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            border: 1px solid #2d3436;
+        }
+        .endpoint-header {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            background: #16213e;
+        }
+        .endpoint-header:hover { background: #1e3a5f; }
+        .endpoint-url {
+            font-family: monospace;
+            font-size: 13px;
+            color: #74b9ff;
+            word-break: break-all;
+        }
+        .endpoint-badges { display: flex; gap: 8px; }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .badge-platform { background: #6c5ce7; color: #fff; }
+        .badge-pii { background: #ff4757; color: #fff; }
+        .badge-clean { background: #2ed573; color: #000; }
+        .badge-critical { background: #ff4757; color: #fff; }
+        .badge-high { background: #ffa502; color: #000; }
+        .badge-medium { background: #ffeaa7; color: #000; }
+        .badge-low { background: #74b9ff; color: #000; }
+        .badge-duplicate { background: #a29bfe; color: #000; }
+        .copy-btn {
+            background: #2d3436;
+            border: none;
+            color: #4ecdc4;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .copy-btn:hover { background: #4ecdc4; color: #000; }
+
+        .endpoint-body {
+            display: none;
+            padding: 15px;
+            border-top: 1px solid #2d3436;
+        }
+        .endpoint-body.open { display: block; }
+
+        .pii-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 10px;
+            background: #1a1a2e;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid #ff4757;
+        }
+        .pii-type {
+            background: #2d3436;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            min-width: 100px;
+            text-align: center;
+        }
+        .pii-key { color: #ffeaa7; font-family: monospace; }
+        .pii-value { color: #ff7675; font-family: monospace; flex: 1; word-break: break-all; }
+
+        /* Log */
+        .log-box {
+            background: #0f0f23;
+            padding: 15px;
+            border-radius: 8px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .log-entry { padding: 4px 0; border-bottom: 1px solid #2d3436; }
+        .log-info { color: #74b9ff; }
+        .log-success { color: #2ed573; }
+        .log-warn { color: #ffa502; }
+        .log-error { color: #ff4757; }
+        .log-pii { color: #ff7675; background: rgba(255, 71, 87, 0.1); padding: 2px 8px; border-radius: 3px; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; }
+        .tab {
+            padding: 10px 20px;
+            background: #0f0f23;
+            border: 1px solid #2d3436;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            color: #888;
+        }
+        .tab.active { background: #16213e; color: #4ecdc4; border-bottom-color: #16213e; }
+
+        /* Export */
+        .export-btns { display: flex; gap: 10px; margin-bottom: 15px; }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(3, 1fr); }
+            .checkbox-grid { grid-template-columns: repeat(2, 1fr); }
+
+        /* ── AI Assistant Panel ── */
+        #aiToggleBtn { position:fixed; bottom:24px; right:24px; z-index:9000; width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#a29bfe,#6c5ce7); border:none; color:#fff; font-size:22px; cursor:pointer; box-shadow:0 4px 20px rgba(108,92,231,0.5); display:flex; align-items:center; justify-content:center; transition:transform 0.2s; }
+        #aiToggleBtn:hover { transform:scale(1.1); }
+        #aiPanel { position:fixed; bottom:0; right:0; z-index:8999; width:380px; height:100vh; background:#0d0d1f; border-left:1px solid #2d3436; display:none; flex-direction:column; box-shadow:-8px 0 32px rgba(0,0,0,0.5); }
+        #aiPanel.open { display:flex; }
+        .ai-header { padding:14px 16px; background:#12122a; border-bottom:1px solid #2d3436; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+        .ai-header-title { font-size:14px; font-weight:bold; color:#a29bfe; display:flex; align-items:center; gap:8px; }
+        .ai-close-btn { background:none; border:none; color:#888; font-size:20px; cursor:pointer; padding:0 4px; }
+        .ai-close-btn:hover { color:#ff4757; }
+        .ai-conn { padding:10px 16px; background:#0a0a18; border-bottom:1px solid #1a1a2e; display:flex; align-items:center; flex-shrink:0; flex-wrap:wrap; gap:6px; }
+        .ai-conn select { flex:1; min-width:0; padding:5px 8px; font-size:11px; background:#12122a; border:1px solid #2d3436; border-radius:6px; color:#fff; }
+        .ai-status { font-size:11px; white-space:nowrap; }
+        .ai-refresh { background:none; border:1px solid #2d3436; color:#888; border-radius:6px; padding:4px 8px; font-size:11px; cursor:pointer; }
+        .ai-refresh:hover { color:#a29bfe; border-color:#a29bfe; }
+        .ai-messages { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
+        .ai-msg { padding:10px 12px; border-radius:10px; font-size:12px; line-height:1.6; max-width:100%; word-break:break-word; }
+        .ai-msg-user { background:rgba(108,92,231,0.2); border:1px solid rgba(108,92,231,0.35); color:#ddd; align-self:flex-end; max-width:85%; }
+        .ai-msg-assistant { background:#12122a; border:1px solid #2d3436; color:#ecf0f1; align-self:flex-start; }
+        .ai-msg-system { background:rgba(0,212,170,0.08); border:1px solid rgba(0,212,170,0.2); color:#00d4aa; font-size:11px; font-family:monospace; }
+        .ai-msg-system.done { color:#2ed573; border-color:rgba(46,213,115,0.3); background:rgba(46,213,115,0.06); }
+        .ai-msg-system.err { color:#ff4757; border-color:rgba(255,71,87,0.3); background:rgba(255,71,87,0.06); }
+        .ai-quick { padding:8px 12px; border-bottom:1px solid #1a1a2e; display:flex; gap:6px; flex-wrap:wrap; flex-shrink:0; background:#0a0a18; }
+        .ai-quick-btn { padding:4px 10px; font-size:10px; background:#12122a; border:1px solid #a29bfe44; color:#a29bfe; border-radius:12px; cursor:pointer; white-space:nowrap; }
+        .ai-quick-btn:hover { background:rgba(162,155,254,0.15); }
+        .ai-input-row { padding:10px 12px; border-top:1px solid #2d3436; display:flex; gap:8px; align-items:flex-end; flex-shrink:0; background:#0d0d1f; }
+        #aiInput { flex:1; background:#12122a; border:1px solid #2d3436; border-radius:8px; color:#fff; padding:8px 10px; font-size:12px; font-family:'Segoe UI',sans-serif; resize:none; min-height:40px; max-height:120px; line-height:1.5; }
+        #aiInput:focus { outline:none; border-color:#a29bfe; }
+        #aiSendBtn { background:linear-gradient(135deg,#a29bfe,#6c5ce7); border:none; color:#fff; border-radius:8px; width:36px; height:36px; font-size:16px; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+        #aiSendBtn:disabled { opacity:0.4; cursor:not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 PII Leak Detector</h1>
+        <p class="subtitle">Sociolla API Security Scanner - Multi-Platform PII Detection</p>
+
+        <!-- ⚠️ CORS Warning Banner (file:// protocol only, shown by JS) -->
+        <div id="corsBanner" style="display:none;background:linear-gradient(135deg,rgba(255,165,0,0.18),rgba(255,71,87,0.12));border:1px solid rgba(255,165,0,0.5);border-radius:10px;padding:14px 18px;margin-bottom:18px;">
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+                <span style="font-size:22px;line-height:1;">⚠️</span>
+                <div style="flex:1;">
+                    <div style="color:#ffa502;font-weight:700;font-size:13px;margin-bottom:4px;">CORS Blocked — Running from file:// protocol</div>
+                    <div style="color:#ddd;font-size:12px;line-height:1.7;">
+                        Browser blocks external API requests when opening HTML files directly. <strong style="color:#fff;">All API calls (Get Token, Scan) will fail with "Load failed".</strong>
+                    </div>
+                    <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <span style="color:#aaa;font-size:11px;">✅ Fix: Open via local server →</span>
+                        <code id="corsLocalUrl" style="background:#0f0f23;border:1px solid #ffa502;color:#ffa502;border-radius:5px;padding:3px 10px;font-size:12px;cursor:pointer;" onclick="copyLocalUrl(this)" title="Click to copy">http://localhost:8181/pii_leak_detector.html</code>
+                        <button onclick="copyLocalUrl(document.getElementById('corsLocalUrl'))" style="background:rgba(78,205,196,0.15);border:1px solid #4ecdc4;color:#4ecdc4;border-radius:6px;padding:4px 12px;font-size:11px;cursor:pointer;">📋 Copy URL</button>
+                        <span style="color:#888;font-size:11px;">(server already started on port 8181)</span>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('corsBanner').style.display='none'" style="background:none;border:none;color:#888;font-size:18px;cursor:pointer;padding:0;line-height:1;">×</button>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <!-- Left Column - Configuration -->
+            <div>
+                <!-- Login Section -->
+                <div class="card" id="authCard">
+                    <h3>🔐 Authentication (Token Generator) <button class="btn btn-sm btn-warning" onclick="loadDemoData()" style="font-size:11px;padding:4px 10px;margin-left:10px;vertical-align:middle;">🧪 Load Demo Data</button></h3>
+
+                    <!-- ── Auth Method Tabs ── -->
+                    <div style="display:flex;gap:0;margin-bottom:14px;border:1px solid #2d3436;border-radius:8px;overflow:hidden;">
+                        <button id="authTabManual" onclick="toggleAuthTab('manual')"
+                            style="flex:1;padding:9px;font-size:12px;font-weight:bold;border:none;cursor:pointer;background:#00d4aa;color:#000;transition:all 0.2s;">⚙️ Manual Setup</button>
+                        <button id="authTabCurl" onclick="toggleAuthTab('curl')"
+                            style="flex:1;padding:9px;font-size:12px;font-weight:bold;border:none;cursor:pointer;background:#1a1a2e;color:#888;transition:all 0.2s;">📋 Import from cURL</button>
+                    </div>
+
+                    <!-- ══ MANUAL TAB ══ -->
+                    <div id="authPanelManual">
+
+                        <!-- 1. HTTP Method -->
+                        <div class="input-group">
+                            <label>HTTP Method</label>
+                            <select id="authMethod" onchange="onAuthMethodChange()" style="background:#0f0f23;border:1px solid #2d3436;border-radius:8px;color:#fff;padding:10px;font-size:13px;width:100%;">
+                                <option value="GET">GET</option>
+                                <option value="POST" selected>POST</option>
+                                <option value="PUT">PUT</option>
+                                <option value="PATCH">PATCH</option>
+                                <option value="DELETE">DELETE</option>
+                            </select>
+                        </div>
+
+                        <!-- 2. Base URL -->
+                        <div class="input-group">
+                            <label>Base URL <span style="color:#ff4757;">*</span></label>
+                            <input type="text" id="authBaseUrl" placeholder="https://api.example.com/auth/login">
+                        </div>
+
+                        <!-- 3. HEADERS — full width -->
+                        <div class="input-group">
+                            <label style="display:flex;justify-content:space-between;align-items:center;">
+                                <span>Headers <span style="color:#888;font-size:10px;">(optional)</span></span>
+                                <button type="button" onclick="piiAddHeaderRow()" style="background:rgba(78,205,196,0.15);border:1px solid #4ecdc4;color:#4ecdc4;border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;">+ Add Header</button>
+                            </label>
+                            <div id="piiHeadersContainer" style="display:flex;flex-direction:column;gap:6px;">
+                                <div class="pii-header-row" style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;">
+                                    <input type="text" class="pii-hdr-key" placeholder="Key" value="Content-Type" style="padding:8px;font-size:12px;">
+                                    <input type="text" class="pii-hdr-val" placeholder="Value" value="application/json" style="padding:8px;font-size:12px;">
+                                    <button type="button" onclick="piiRemoveHeaderRow(this)" title="Remove" style="background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.35);color:#ff4757;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:14px;line-height:1;">×</button>
+                                </div>
+                                <div class="pii-header-row" style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;">
+                                    <input type="text" class="pii-hdr-key" placeholder="Key" style="padding:8px;font-size:12px;">
+                                    <input type="text" class="pii-hdr-val" placeholder="Value" style="padding:8px;font-size:12px;">
+                                    <button type="button" onclick="piiRemoveHeaderRow(this)" title="Remove" style="background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.35);color:#ff4757;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:14px;line-height:1;">×</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. PAYLOAD — full width, hidden for GET -->
+                        <div class="input-group" id="authPayloadGroup">
+                            <label>Payload
+                                <span id="authPayloadRequiredStar" style="color:#ff4757;">*</span>
+                                <span style="color:#888;font-size:10px;" id="authPayloadHint"> (JSON — mandatory for POST/PUT/PATCH)</span>
+                            </label>
+                            <textarea id="authPayload" style="min-height:80px;" placeholder='{"email": "user@example.com", "password": "password"}'></textarea>
+                        </div>
+
+                        <button class="btn btn-secondary" id="btnLogin" onclick="doLogin()" style="margin-bottom:4px;">🔑 Get Token</button>
+                    </div>
+
+                    <!-- ══ cURL TAB ══ -->
+                    <div id="authPanelCurl" style="display:none;">
+                        <div class="input-group">
+                            <label style="display:flex;justify-content:space-between;align-items:center;">
+                                <span>Paste cURL Command <span style="color:#ff4757;">*</span></span>
+                                <button type="button" onclick="clearCurlInput()" style="background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.3);color:#ff4757;border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;">🗑 Clear</button>
+                            </label>
+                            <textarea id="curlInput" spellcheck="false"
+                                style="min-height:130px;font-family:monospace;font-size:11px;line-height:1.6;resize:vertical;"
+                                placeholder="curl -X POST 'https://api.example.com/auth/login' \
+  -H 'Content-Type: application/json' \
+  -H 'soc-platform: web' \
+  -d '{\"email\":\"user@example.com\",\"password\":\"secret\"}'"
+                                oninput="onCurlInput()"></textarea>
+                        </div>
+
+                        <!-- Parsed preview -->
+                        <div id="curlParsedPreview" style="display:none;margin-bottom:12px;padding:10px 12px;background:#0a0a18;border:1px solid #2d3436;border-radius:8px;font-size:11px;font-family:monospace;line-height:1.8;color:#aaa;">
+                            <div style="color:#4ecdc4;font-weight:bold;margin-bottom:6px;font-family:sans-serif;">📋 Parsed Preview</div>
+                            <div id="curlPreviewContent"></div>
+                        </div>
+
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button class="btn btn-secondary" onclick="parseCurlAndFetch()" id="btnCurlFetch">🔑 Parse &amp; Get Token</button>
+                            <button class="btn btn-secondary" onclick="parseCurlToManual()" style="font-size:11px;">↩ Fill Manual Tab</button>
+                        </div>
+
+                        <!-- Error / info msg -->
+                        <div id="curlStatusMsg" style="display:none;margin-top:10px;padding:8px 12px;border-radius:6px;font-size:12px;"></div>
+                    </div>
+
+                    <!-- ── Shared: Reset + Lock + Token display ── -->
+                    <div style="border-top:1px solid #2d3436;margin-top:14px;padding-top:12px;">
+                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                            <button class="btn btn-danger" id="btnResetToken" onclick="resetToken()" disabled>🔄 Reset Token</button>
+                            <div style="display:flex;align-items:center;gap:8px;margin-left:4px;">
+                                <input type="checkbox" id="toggleLockToken" onchange="handleTokenLock()" style="width:16px;height:16px;accent-color:#00d4aa;">
+                                <span style="font-size:12px;color:#ddd;">🔒 Lock Token <span style="color:#888;font-size:10px;">(persists across scans)</span></span>
+                            </div>
+                        </div>
+
+
+                        <div class="input-group" style="margin-bottom:0;">
+                            <label style="display:flex;justify-content:space-between;align-items:center;">
+                                <span>Bearer Token <span style="color:#ff4757;">*</span>
+                                    <span id="tokenStatus" style="color:#2ed573;font-size:10px;display:none;margin-left:8px;">✓ Token Generated</span>
+                                </span>
+                                <button type="button" id="btnToggleToken" onclick="toggleTokenVisibility()"
+                                    style="background:transparent;border:1px solid #2d3436;color:#888;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;">👁 Show</button>
+                            </label>
+                            <input type="text" id="tokenInput" placeholder="Token will appear here or paste manually..."
+                                oninput="checkTokenState()"
+                                style="font-family:monospace;font-size:12px;letter-spacing:0.5px;">
+                        </div>
+                        <div class="login-status" id="loginStatus" style="display:none;margin-top:8px;">
+                            <div class="status-dot pending" id="statusDot"></div>
+                            <span id="statusText">Not fetched</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Endpoints Section -->
+                <div class="card" id="endpointsSection" style="opacity:0.45;pointer-events:none;transition:opacity 0.25s ease;">
+                    <h3>📡 API Endpoints <span id="endpointsLockHint" style="font-size:11px;color:#ff9fb0;font-weight:400;margin-left:6px;">🔒 Fetch token first</span></h3>
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchInputMode('manual')">Manual Input</div>
+                        <div class="tab" onclick="switchInputMode('file')">Upload Excel/CSV</div>
+                    </div>
+                    <div id="manualInput">
+                        <div class="grid-2">
+                            <div class="input-group">
+                                <label>API Base URL (for endpoints) <span style="color:#ff4757;">*</span></label>
+                                <input type="text" id="apiBaseUrl" value="" placeholder="https://api.example.com" oninput="onMandatoryFieldChange()">
+                            </div>
+                            <div class="input-group">
+                                <label>HTTP Method</label>
+                                <select id="httpMethod">
+                                    <option value="GET" selected>GET</option>
+                                    <option value="POST">POST</option>
+                                    <option value="PUT">PUT</option>
+                                    <option value="DELETE">DELETE</option>
+                                    <option value="PATCH">PATCH</option>
+                                </select>
+                            </div>
+                        </div>
+                        <!-- ── Endpoint-Level Headers (Postman style) ── -->
+                        <div class="input-group">
+                            <label style="display:flex;justify-content:space-between;align-items:center;">
+                                <span>Headers <span style="color:#888;font-size:10px;">(optional)</span></span>
+                                <button type="button" onclick="apiAddHeaderRow()" style="background:rgba(78,205,196,0.15);border:1px solid #4ecdc4;color:#4ecdc4;border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;">+ Add Header</button>
+                            </label>
+                            <div id="apiHeadersContainer" style="display:flex;flex-direction:column;gap:6px;">
+                                <!-- default row: user-agent -->
+                                <div class="api-header-row" style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;">
+                                    <input type="text" class="api-hdr-key" placeholder="Key" value="user-agent" style="padding:8px;font-size:12px;">
+                                    <input type="text" class="api-hdr-val" placeholder="Value" value="Dhurandhar" style="padding:8px;font-size:12px;">
+                                    <button type="button" onclick="apiRemoveHeaderRow(this)" title="Remove" style="background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.35);color:#ff4757;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:14px;line-height:1;">×</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Endpoints (one per line, without base URL) <span style="color:#ff4757;">*</span></label>
+                            <textarea id="endpoints" placeholder="/v1/users
+/v1/orders
+/v1/profile
+/v2/account/me" oninput="onMandatoryFieldChange()"></textarea>
+                        </div>
+
+                        <!-- ── Test API row ── -->
+                        <div id="apiTestRow" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                            <button type="button" id="btnTestApi" onclick="testTargetApi()"
+                                style="background:linear-gradient(135deg,#1e3a5f,#0d2a47);border:1px solid #4ecdc4;color:#4ecdc4;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;">
+                                🔍 Test API
+                            </button>
+                            <div id="apiTestResult" style="display:none;align-items:center;gap:8px;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid transparent;">
+                                <span id="apiTestStatusCode" style="font-size:16px;font-weight:700;"></span>
+                                <span id="apiTestMsg"></span>
+                            </div>
+                        </div>
+
+                        <div class="input-group" id="requestBodyGroup" style="display: none;">
+                            <label>Request Body (JSON) - for POST/PUT/PATCH</label>
+                            <textarea id="requestBody" style="min-height: 80px;" placeholder='{"key": "value"}'></textarea>
+                        </div>
+                    </div>
+                    <div id="fileInput" style="display: none;">
+                        <div class="input-group">
+                            <label>Upload Excel/CSV File</label>
+                            <input type="file" id="fileUpload" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event)">
+                        </div>
+                        <div class="input-group">
+                            <label>Select Columns to Use</label>
+                            <div id="columnSelector" class="checkbox-grid" style="min-height: 50px;">
+                                <span style="color: #888;">Upload file to see columns...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Query Parameters Section -->
+                <div class="card">
+                    <h3>🔗 Query Parameters</h3>
+                    <div class="input-group">
+                        <label>Base Query Params (applied to all endpoints)</label>
+                        <div class="tags-container" id="baseQueryParamsContainer">
+                            <span class="tag">skip=0<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">limit=10<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <input type="text" class="tag-input" placeholder="Add param + Enter (e.g. page=1)" onkeydown="addTag(event, 'baseQueryParamsContainer')">
+                        </div>
+                        <input type="hidden" id="baseQueryParams" value="">
+                    </div>
+                    <div class="input-group">
+                        <label>Field Variations (separate request for each)</label>
+                        <div class="tags-container" id="fieldVariationsContainer">
+                            <span class="tag">fields=created_by<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">fields=updated_by<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">fields=created_by_email<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">fields=updated_by_email<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <input type="text" class="tag-input" placeholder="Add variation + Enter (e.g. fields=name)" onkeydown="addTag(event, 'fieldVariationsContainer')">
+                        </div>
+                        <textarea id="fieldVariations" style="display:none;"></textarea>
+                    </div>
+                    <div class="checkbox-grid" style="grid-template-columns: 1fr 1fr;">
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="includeBaseOnly" checked> Include base params only (no field variation)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="includeNoParams" checked> Include endpoint without any params
+                        </label>
+                    </div>
+                    <div style="margin-top: 10px; padding: 10px; background: #0f0f23; border-radius: 8px; font-size: 12px;">
+                        <strong style="color: #4ecdc4;">Preview:</strong>
+                        <div id="queryPreview" style="color: #74b9ff; margin-top: 5px; font-family: monospace;"></div>
+                    </div>
+                </div>
+
+                <!-- Platforms Section -->
+                <div class="card">
+                    <h3>🌐 Platforms (soc-platform header)</h3>
+                    <div class="checkbox-grid" id="platformsGrid">
+                        <label class="checkbox-item"><input type="checkbox" checked value="sociolla-web-desktop"> sociolla-web-desktop</label>
+                        <label class="checkbox-item"><input type="checkbox" checked value="sociolla-web-vn-desktop"> sociolla-web-vn-desktop</label>
+                        <label class="checkbox-item"><input type="checkbox" value="soco-web-desktop"> soco-web-desktop</label>
+                        <label class="checkbox-item"><input type="checkbox" checked value="review-web-desktop"> review-web-desktop</label>
+                        <label class="checkbox-item"><input type="checkbox" value="lulla-web-mobile"> lulla-web-mobile</label>
+                        <label class="checkbox-item"><input type="checkbox" value="cosrx-web-desktop"> cosrx-web-desktop</label>
+                        <label class="checkbox-item"><input type="checkbox" value="carasun-web-desktop"> carasun-web-desktop</label>
+                        <label class="checkbox-item"><input type="checkbox" value="sociolla-admin-desktop"> sociolla-admin-desktop</label>
+                        <label class="checkbox-item"><input type="checkbox" value="soco-admin-desktop"> soco-admin-desktop</label>
+                        <label class="checkbox-item"><input type="checkbox" value="sociolla-admin-mobile"> sociolla-admin-mobile</label>
+                        <label class="checkbox-item"><input type="checkbox" value="sociolla-vn-admin-desktop"> sociolla-vn-admin-desktop</label>
+                        <label class="checkbox-item"><input type="checkbox" value="sociolla-vn-admin-mobile"> sociolla-vn-admin-mobile</label>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <button class="btn btn-secondary" onclick="selectAllPlatforms()">Select All</button>
+                        <button class="btn btn-secondary" onclick="deselectAllPlatforms()">Deselect All</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Detection Config -->
+            <div>
+                <!-- PII Detection Config -->
+                <div class="card">
+                    <h3>🎯 PII Detection Rules</h3>
+
+                    <div class="input-group">
+                        <label>Detect These PII Types</label>
+                        <div class="checkbox-grid">
+                            <label class="checkbox-item"><input type="checkbox" checked data-pii="email"> EMAIL_ADDRESS</label>
+                            <label class="checkbox-item"><input type="checkbox" checked data-pii="phone"> PHONE_NUMBER</label>
+                            <label class="checkbox-item"><input type="checkbox" checked data-pii="ip"> IP_ADDRESS</label>
+                            <label class="checkbox-item"><input type="checkbox" checked data-pii="nik"> NIK (16 digits)</label>
+                            <label class="checkbox-item"><input type="checkbox" checked data-pii="credit_card"> Credit Card</label>
+                            <label class="checkbox-item"><input type="checkbox" checked data-pii="jwt"> JWT Token</label>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Phone Number Keys (for JSON field detection)</label>
+                        <div class="tags-container" id="phoneKeysContainer">
+                            <span class="tag">phone<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">phone_no<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">phone_no_e164<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">mobile<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">alt_phone<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">contact<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">contact_no<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <input type="text" class="tag-input" placeholder="Add key + Enter" onkeydown="addTag(event, 'phoneKeysContainer')">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Sensitive Keys (password, token, etc.)</label>
+                        <div class="tags-container" id="sensitiveKeysContainer">
+                            <span class="tag">password<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">password_token<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">password_key<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">token<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">address<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">secret<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">api_key<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <input type="text" class="tag-input" placeholder="Add key + Enter" onkeydown="addTag(event, 'sensitiveKeysContainer')">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Email Keys (for JSON field detection)</label>
+                        <div class="tags-container" id="emailKeysContainer">
+                            <span class="tag">email<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">email_address<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">user_email<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">created_by_email<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <span class="tag">updated_by_email<span class="tag-remove" onclick="removeTag(this)">×</span></span>
+                            <input type="text" class="tag-input" placeholder="Add key + Enter" onkeydown="addTag(event, 'emailKeysContainer')">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scan Settings -->
+                <div class="card">
+                    <h3>⚙️ Scan Settings</h3>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+                        <div class="input-group">
+                            <label>Retry Failed Requests</label>
+                            <select id="retryCount">
+                                <option value="0" selected>No Retry</option>
+                                <option value="1">1 Retry</option>
+                                <option value="2">2 Retries</option>
+                                <option value="3">3 Retries</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Retry Delay (ms)</label>
+                            <input type="number" id="retryDelay" value="500" min="100" max="5000">
+                        </div>
+                        <div class="input-group">
+                            <label>Timeout (seconds)</label>
+                            <input type="number" id="requestTimeout" value="30" min="5" max="120">
+                        </div>
+                        <div class="input-group">
+                            <label>Request Delay (ms)</label>
+                            <input type="number" id="requestDelay" value="100" min="0" max="5000">
+                        </div>
+                    </div>
+                    <!-- ── PERSISTENT SAVED CONFIGURATIONS ── -->
+                    <div style="margin-top:15px;padding:12px;background:rgba(162,155,254,0.05);border:1px solid #a29bfe33;border-radius:10px;">
+                        <div style="font-size:11px;font-weight:bold;color:#a29bfe;margin-bottom:8px;">
+                            💾 Saved Configurations
+                            <span id="piiDirtyBadge" style="display:none;font-size:10px;font-weight:normal;color:#ffa502;margin-left:6px;">● unsaved changes</span>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                            <select id="piiConfigSelect" onchange="piiOnSelectChange()"
+                                style="flex:2;min-width:130px;max-width:220px;background:#0f0f23;border:1px solid #a29bfe44;border-radius:7px;color:#edf6fc;padding:7px 9px;font-size:11px;">
+                                <option value="">— Select saved config —</option>
+                            </select>
+                            <input type="text" id="piiConfigName" placeholder="Config name…" oninput="piiOnNameInput()"
+                                style="flex:1;min-width:100px;max-width:160px;background:#0f0f23;border:1px solid #a29bfe44;border-radius:7px;color:#edf6fc;padding:7px 9px;font-size:11px;">
+                            <button id="piiBtnLoad" onclick="piiLoadSelected()" disabled
+                                style="padding:6px 11px;font-size:11px;font-weight:bold;border-radius:7px;border:1px solid #a29bfe;background:#1a1a3e;color:#a29bfe;cursor:pointer;white-space:nowrap;opacity:0.5;">📂 Load</button>
+                            <button id="piiBtnSave" onclick="piiSaveConfig()"
+                                style="padding:6px 12px;font-size:11px;font-weight:bold;border-radius:7px;border:none;background:#a29bfe;color:#000;cursor:pointer;white-space:nowrap;">💾 Save</button>
+                            <button id="piiBtnDelete" onclick="piiDeleteSelected()" disabled
+                                style="padding:6px 9px;font-size:11px;border-radius:7px;border:1px solid #ff475755;background:rgba(255,71,87,0.08);color:#ff6b6b;cursor:pointer;white-space:nowrap;opacity:0.5;">🗑️</button>
+                        </div>
+                        <div id="piiConfigStatus" style="margin-top:5px;font-size:10px;color:#888;min-height:14px;transition:opacity 1.2s;"></div>
+                    </div>
+                    <!-- Export / Import JSON files (legacy) -->
+                    <div style="margin-top:8px;display:flex;gap:6px;">
+                        <button class="btn btn-secondary" onclick="saveConfig()" style="font-size:11px;padding:6px 10px;">⬇️ Export JSON</button>
+                        <button class="btn btn-secondary" onclick="loadConfig()" style="font-size:11px;padding:6px 10px;">⬆️ Import JSON</button>
+                        <input type="file" id="configFileInput" accept=".json" style="display:none;" onchange="handleConfigLoad(event)">
+                    </div>
+                </div>
+
+                <!-- Scan Buttons -->
+                <div class="scan-controls">
+                    <button class="btn btn-primary btn-full" id="btnScan" onclick="startScan()" disabled
+                        title="Test your API first — it must return 200 to enable scanning"
+                        style="opacity:0.45;cursor:not-allowed;">
+                        🚀 Start PII Scan
+                    </button>
+                    <div class="btn-row" style="display: none; margin-top: 10px; gap: 10px;" id="controlButtons">
+                        <button class="btn btn-warning" id="btnPause" onclick="togglePause()" style="flex: 1; background: #ffa502; color: #000;">
+                            ⏸️ Pause
+                        </button>
+                        <button class="btn btn-danger" id="btnStop" onclick="stopScan()" style="flex: 1;">
+                            ⏹️ Stop
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="card" id="progressSection" style="display: none;">
+            <h3>⏳ Scan Progress</h3>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="progressText">Initializing...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="card" id="statsSection" style="display: none;">
+            <h3>📊 Scan Summary</h3>
+            <div class="stats-grid">
+                <div class="stat-card stat-total">
+                    <h2 id="statTotal">0</h2>
+                    <p>Total Requests</p>
+                </div>
+                <div class="stat-card stat-success">
+                    <h2 id="statSuccess">0</h2>
+                    <p>Successful (2xx)</p>
+                </div>
+                <div class="stat-card stat-fail">
+                    <h2 id="statFail">0</h2>
+                    <p>Failed</p>
+                </div>
+                <div class="stat-card stat-email">
+                    <h2 id="statEmail">0</h2>
+                    <p>Emails Found</p>
+                </div>
+                <div class="stat-card stat-phone">
+                    <h2 id="statPhone">0</h2>
+                    <p>Phones Found</p>
+                </div>
+                <div class="stat-card stat-sensitive">
+                    <h2 id="statSensitive">0</h2>
+                    <p>Sensitive Keys</p>
+                </div>
+            </div>
+            <div class="stats-grid" style="margin-top: 15px;">
+                <div class="stat-card" style="background: #1e3a5f;">
+                    <h2 id="statRetried" style="color: #ffa502;">0</h2>
+                    <p>Retried</p>
+                </div>
+                <div class="stat-card" style="background: #1e3a5f;">
+                    <h2 id="statAvgTime" style="color: #74b9ff;">0ms</h2>
+                    <p>Avg Response</p>
+                </div>
+                <div class="stat-card" style="background: #1e3a5f;">
+                    <h2 id="statDuplicates" style="color: #a29bfe;">0</h2>
+                    <p>Duplicates</p>
+                </div>
+                <div class="stat-card" style="background: #1e3a5f;">
+                    <h2 id="statCritical" style="color: #ff4757;">0</h2>
+                    <p>Critical</p>
+                </div>
+                <div class="stat-card" style="background: #1e3a5f;">
+                    <h2 id="statHigh" style="color: #ffa502;">0</h2>
+                    <p>High</p>
+                </div>
+                <div class="stat-card" style="background: #1e3a5f;">
+                    <h2 id="statMedium" style="color: #ffeaa7;">0</h2>
+                    <p>Medium</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="card" id="resultsSection" style="display: none;">
+            <h3>🔎 PII Detection Results</h3>
+
+            <!-- Filters -->
+            <div class="filter-bar" style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: center;">
+                <select id="filterType" onchange="applyFilters()" style="padding: 8px; background: #0f0f23; border: 1px solid #2d3436; border-radius: 6px; color: #fff;">
+                    <option value="">All Types</option>
+                    <option value="EMAIL_ADDRESS">Email</option>
+                    <option value="PHONE_NUMBER">Phone</option>
+                    <option value="IP_ADDRESS">IP Address</option>
+                    <option value="SENSITIVE_KEY">Sensitive Key</option>
+                    <option value="JWT_TOKEN">JWT Token</option>
+                    <option value="CREDIT_CARD">Credit Card</option>
+                </select>
+                <select id="filterSeverity" onchange="applyFilters()" style="padding: 8px; background: #0f0f23; border: 1px solid #2d3436; border-radius: 6px; color: #fff;">
+                    <option value="">All Severity</option>
+                    <option value="CRITICAL">Critical</option>
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="LOW">Low</option>
+                </select>
+                <select id="filterPlatform" onchange="applyFilters()" style="padding: 8px; background: #0f0f23; border: 1px solid #2d3436; border-radius: 6px; color: #fff;">
+                    <option value="">All Platforms</option>
+                </select>
+                <input type="text" id="filterSearch" placeholder="Search endpoint/value..." onkeyup="applyFilters()" style="padding: 8px; background: #0f0f23; border: 1px solid #2d3436; border-radius: 6px; color: #fff; flex: 1; min-width: 200px;">
+                <label style="display: flex; align-items: center; gap: 5px; color: #888; font-size: 12px;">
+                    <input type="checkbox" id="filterDuplicates" onchange="applyFilters()"> Show Duplicates Only
+                </label>
+            </div>
+
+            <div class="export-btns">
+                <button class="btn btn-secondary" onclick="exportCSV()">📄 Export CSV</button>
+                <button class="btn btn-secondary" onclick="exportJSON()">📋 Export JSON</button>
+                <button class="btn btn-secondary" onclick="exportReport()">📊 Export Report</button>
+                <button class="btn btn-secondary" onclick="copyAllResults()">📋 Copy All</button>
+                <button class="btn btn-secondary" onclick="retryFailedRequests()">🔄 Retry Failed</button>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" onclick="switchResultView('table')">Table View</div>
+                <div class="tab" onclick="switchResultView('grouped')">Grouped by Endpoint</div>
+            </div>
+
+            <div id="tableView">
+                <div class="table-container">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Endpoint</th>
+                                <th>Platform</th>
+                                <th>Type</th>
+                                <th>Severity</th>
+                                <th>Key</th>
+                                <th>Value</th>
+                                <th>Time</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 10px; color: #888; font-size: 12px;">
+                    Showing <span id="filteredCount">0</span> of <span id="totalCount">0</span> results
+                </div>
+            </div>
+
+            <div id="groupedView" style="display: none;">
+                <div id="groupedResults"></div>
+            </div>
+        </div>
+
+        <!-- Log Section -->
+        <div class="card">
+            <h3>📋 Activity Log</h3>
+            <div class="log-box" id="logBox"></div>
+        </div>
+    </div>
+
+    <!-- SheetJS for Excel parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        // Global State
+        let authToken = '';
+        let scanResults = [];
+        let csvData = [];
+        let failedRequests = [];
+        let responseTimes = [];
+        let stats = {
+            total: 0,
+            success: 0,
+            fail: 0,
+            email: 0,
+            phone: 0,
+            ip: 0,
+            sensitive: 0,
+            retried: 0,
+            duplicates: 0,
+            critical: 0,
+            high: 0,
+            medium: 0,
+            low: 0
+        };
+        let fileData = null;
+        let inputMode = 'manual';
+        let isStopped = false;
+        let isPaused = false;
+
+        // Severity mapping
+        const SEVERITY_MAP = {
+            'CREDIT_CARD': 'CRITICAL',
+            'JWT_TOKEN': 'CRITICAL',
+            'PASSWORD': 'CRITICAL',
+            'SECRET': 'CRITICAL',
+            'API_KEY': 'CRITICAL',
+            'PRIVATE_KEY': 'CRITICAL',
+            'SSN': 'CRITICAL',
+            'EMAIL_ADDRESS': 'HIGH',
+            'PHONE_NUMBER': 'HIGH',
+            'NIK': 'HIGH',
+            'ADDRESS': 'MEDIUM',
+            'IP_ADDRESS': 'MEDIUM',
+            'SENSITIVE_KEY': 'HIGH',
+            'DEFAULT': 'LOW'
+        };
+
+        function getSeverity(type, key) {
+            if (SEVERITY_MAP[type]) return SEVERITY_MAP[type];
+            const keyLower = (key || '').toLowerCase();
+            if (keyLower.includes('password') || keyLower.includes('secret') || keyLower.includes('token')) return 'CRITICAL';
+            if (keyLower.includes('email') || keyLower.includes('phone')) return 'HIGH';
+            if (keyLower.includes('address') || keyLower.includes('ip')) return 'MEDIUM';
+            return SEVERITY_MAP['DEFAULT'];
+        }
+
+        // Show/hide request body based on HTTP method
+        document.addEventListener('DOMContentLoaded', () => {
+            const methodSelect = document.getElementById('httpMethod');
+            if (methodSelect) {
+                methodSelect.addEventListener('change', function() {
+                    const bodyGroup = document.getElementById('requestBodyGroup');
+                    bodyGroup.style.display = ['POST', 'PUT', 'PATCH'].includes(this.value) ? 'block' : 'none';
+                });
+            }
+        });
+
+        // PII Regex Patterns
+        const PII_PATTERNS = {
+            email: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,
+            phone_regex: /(\+62|62|0)[\s-]?8[1-9][0-9]{6,10}/g,
+            ip: /\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/g,
+            nik: /\b[0-9]{16}\b/g,
+            credit_card: /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13})\b/g,
+            jwt: /eyJ[a-zA-Z0-9_-]*\.eyJ[a-zA-Z0-9_-]*\.[a-zA-Z0-9_-]*/g
+        };
+
+        // Utility Functions
+        function log(message, type = 'info') {
+            const logBox = document.getElementById('logBox');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logBox.appendChild(entry);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function isExcluded(val) {
+            return (
+                val === null ||
+                val === undefined ||
+                (typeof val === 'string' && ['', 'null', 'none'].includes(val.trim().toLowerCase())) ||
+                (Array.isArray(val) && val.length === 0) ||
+                (typeof val === 'object' && Object.keys(val).length === 0)
+            );
+        }
+
+        // Tag Management
+        function addTag(event, containerId) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const input = event.target;
+                const value = input.value.trim();
+                if (value) {
+                    const tag = document.createElement('span');
+                    tag.className = 'tag';
+                    tag.innerHTML = `${value}<span class="tag-remove" onclick="removeTag(this)">×</span>`;
+                    input.parentElement.insertBefore(tag, input);
+                    input.value = '';
+                }
+            }
+        }
+
+        function removeTag(el) {
+            el.parentElement.remove();
+        }
+
+        function restoreTagContainer(containerId, items) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const input = container.querySelector('.tag-input');
+            container.querySelectorAll('.tag').forEach(t => t.remove());
+            (Array.isArray(items) ? items : [items]).filter(Boolean).forEach(val => {
+                const tag = document.createElement('span');
+                tag.className = 'tag';
+                tag.innerHTML = `${val}<span class="tag-remove" onclick="removeTag(this)">×</span>`;
+                container.insertBefore(tag, input);
+            });
+        }
+
+        function getTags(containerId) {
+            const tags = [];
+            document.querySelectorAll(`#${containerId} .tag`).forEach(tag => {
+                const text = tag.textContent.replace('×', '').trim();
+                if (text) tags.push(text.toLowerCase());
+            });
+            return tags;
+        }
+
+        // Input Mode Switching
+        function switchInputMode(mode) {
+            inputMode = mode;
+            document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('manualInput').style.display = mode === 'manual' ? 'block' : 'none';
+            document.getElementById('fileInput').style.display = mode === 'file' ? 'block' : 'none';
+        }
+
+        // Platform Selection
+        function selectAllPlatforms() {
+            document.querySelectorAll('#platformsGrid input').forEach(cb => cb.checked = true);
+        }
+
+        function deselectAllPlatforms() {
+            document.querySelectorAll('#platformsGrid input').forEach(cb => cb.checked = false);
+        }
+
+        function getSelectedPlatforms() {
+            const platforms = [];
+            document.querySelectorAll('#platformsGrid input:checked').forEach(cb => {
+                platforms.push(cb.value);
+            });
+            return platforms;
+        }
+
+        // Header Management
+        function addHeaderRow() {
+            const container = document.getElementById('headersContainer');
+            const row = document.createElement('div');
+            row.className = 'header-row';
+            row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-top:8px;';
+            row.innerHTML = `
+                <input type="text" placeholder="Header Name">
+                <input type="text" placeholder="Header Value">
+                <button onclick="removeHeaderRow(this)" style="background:rgba(255,71,87,0.15);border:1px solid rgba(255,71,87,0.4);color:#ff4757;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:14px;line-height:1;">×</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function removeHeaderRow(btn) {
+            btn.closest('.header-row').remove();
+        }
+
+        function getHeaders() {
+            const headers = {};
+            document.querySelectorAll('.header-row').forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                if (inputs[0].value && inputs[1].value) {
+                    headers[inputs[0].value] = inputs[1].value;
+                }
+            });
+            return headers;
+        }
+
+        // File Upload Handler
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+
+                    // Get first sheet
+                    const sheetName = workbook.SheetNames[0];
+                    const sheet = workbook.Sheets[sheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+                    if (jsonData.length > 0) {
+                        const columns = jsonData[0];
+                        fileData = {
+                            columns: columns,
+                            rows: jsonData.slice(1),
+                            workbook: workbook
+                        };
+
+                        // Render column selector
+                        const selector = document.getElementById('columnSelector');
+                        selector.innerHTML = columns.map(col => `
+                            <label class="checkbox-item">
+                                <input type="checkbox" value="${col}" checked> ${col}
+                            </label>
+                        `).join('');
+
+                        log(`File loaded: ${columns.length} columns, ${jsonData.length - 1} rows`, 'success');
+                    }
+                } catch (err) {
+                    log('Error parsing file: ' + err.message, 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // ── HTTP Method change handler ────────────────────────────────────
+        function onAuthMethodChange() {
+            const method = document.getElementById('authMethod')?.value || 'POST';
+            const group  = document.getElementById('authPayloadGroup');
+            const star   = document.getElementById('authPayloadRequiredStar');
+            const hint   = document.getElementById('authPayloadHint');
+            const payload = document.getElementById('authPayload');
+
+            if (method === 'GET' || method === 'DELETE') {
+                group.style.opacity   = '0.4';
+                group.style.pointerEvents = 'none';
+                payload.disabled      = true;
+                payload.placeholder   = '(Not applicable for ' + method + ' requests)';
+                if (star)  star.style.display  = 'none';
+                if (hint)  hint.textContent    = ' (disabled — GET has no body)';
+            } else {
+                group.style.opacity   = '1';
+                group.style.pointerEvents = 'auto';
+                payload.disabled      = false;
+                payload.placeholder   = '{"email": "user@example.com", "password": "password"}';
+                if (star)  star.style.display  = 'inline';
+                if (hint)  hint.textContent    = ' (JSON — mandatory for ' + method + ')';
+            }
+        }
+
+        // ── Auto CORS Proxy (transparent, no UI toggle needed) ────────────
+        const PROXY_URL = 'http://localhost:4444';
+
+        /**
+         * Smart fetch: tries direct first. If CORS error → auto-retries via proxy.
+         * Completely transparent to the user.
+         */
+        async function smartFetch(url, options) {
+            try {
+                const resp = await fetch(url, options);
+                return { resp, viaProxy: false };
+            } catch (directErr) {
+                const isCors = directErr.message === 'Load failed'
+                            || directErr.message === 'Failed to fetch'
+                            || directErr.message.toLowerCase().includes('network');
+                if (!isCors) throw directErr; // non-CORS error, bubble up
+
+                // Auto-retry via local proxy
+                log('↩ CORS detected — retrying via local proxy…', 'warn');
+                const proxyBody = {
+                    url,
+                    method: options.method || 'GET',
+                    headers: options.headers || {},
+                    body: options.body || null
+                };
+                const resp = await fetch(PROXY_URL + '/proxy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(proxyBody)
+                });
+                return { resp, viaProxy: true };
+            }
+        }
+
+        // Login / Token Fetch Function
+        async function doLogin() {
+            const isLocked = document.getElementById('toggleLockToken').checked;
+            if (isLocked && document.getElementById('tokenInput').value.trim()) {
+                log('⛔ Token is locked — unlock first to fetch a new one.', 'warn'); return;
+            }
+
+            const loginUrl = document.getElementById('authBaseUrl').value.trim();
+            const method   = (document.getElementById('authMethod')?.value || 'POST').toUpperCase();
+            const isGET    = (method === 'GET' || method === 'DELETE');
+
+            if (!loginUrl) {
+                log('Please enter Base URL', 'error');
+                return;
+            }
+
+            // Collect headers
+            const headers = {};
+            document.querySelectorAll('#piiHeadersContainer .pii-header-row').forEach(row => {
+                const key = row.querySelector('.pii-hdr-key')?.value.trim();
+                const val = row.querySelector('.pii-hdr-val')?.value.trim();
+                if (key && val) headers[key] = val;
+            });
+
+            // Payload validation (mandatory for POST/PUT/PATCH)
+            let requestBody = null;
+            if (!isGET) {
+                const payloadStr = document.getElementById('authPayload').value.trim();
+                if (!payloadStr) {
+                    log(`Payload is required for ${method} requests`, 'error');
+                    return;
+                }
+                try {
+                    requestBody = JSON.parse(payloadStr);
+                } catch (e) {
+                    log('Invalid JSON in Payload — please fix it', 'error');
+                    return;
+                }
+                if (!headers['Content-Type']) headers['Content-Type'] = 'application/json';
+            }
+
+            log(`[${method}] Sending request to: ${loginUrl}`, 'info');
+            document.getElementById('loginStatus').style.display = 'flex';
+            document.getElementById('statusDot').className = 'status-dot pending';
+            document.getElementById('statusText').textContent = 'Fetching token...';
+            document.getElementById('btnLogin').disabled = true;
+
+            try {
+                const options = { method, headers };
+                if (!isGET && requestBody !== null) {
+                    options.body = JSON.stringify(requestBody);
+                }
+
+                log(`[${method}] → ${loginUrl}`, 'info');
+                const { resp: response, viaProxy } = await smartFetch(loginUrl, options);
+                if (viaProxy) log('✓ Request routed via local proxy', 'info');
+                let responseText = '';
+                try { responseText = await response.text(); } catch(e) {}
+
+                let data;
+                try { data = JSON.parse(responseText); } catch(e) { data = responseText; }
+
+                if (response.ok) {
+                    // Smart token extraction — deep search
+                    const KNOWN = ['token','access_token','accessToken','sessionToken','idToken','bearer','jwt','auth_token'];
+                    let extracted = '';
+
+                    function deepFind(obj) {
+                        if (!obj || typeof obj !== 'object') return;
+                        for (const k of KNOWN) {
+                            if (obj[k] && typeof obj[k] === 'string' && obj[k].length > 10) {
+                                extracted = obj[k]; return;
+                            }
+                        }
+                        for (const w of ['data','result','payload','user','auth']) {
+                            if (obj[w]) { deepFind(obj[w]); if (extracted) return; }
+                        }
+                        // JWT pattern fallback
+                        for (const v of Object.values(obj)) {
+                            if (typeof v === 'string' && /^eyJ/.test(v)) { extracted = v; return; }
+                            if (typeof v === 'object') { deepFind(v); if (extracted) return; }
+                        }
+                    }
+
+                    if (typeof data === 'object' && data !== null) {
+                        deepFind(data);
+                    } else if (typeof data === 'string' && data.length > 10) {
+                        extracted = data;
+                    }
+
+                    if (extracted) {
+                        authToken = extracted;
+                        document.getElementById('tokenInput').value = extracted;
+                        document.getElementById('statusDot').className = 'status-dot success';
+                        document.getElementById('statusText').textContent = `✓ Token fetched via ${method}!`;
+                        document.getElementById('tokenStatus').style.display = 'inline';
+                        log(`✓ Token successfully extracted via ${method}`, 'success');
+                        checkTokenState();
+                    } else {
+                        throw new Error('Token not found in response. Response: ' + JSON.stringify(data || {}).slice(0, 200));
+                    }
+                } else {
+                    const errMsg = (typeof data === 'object' && data) ? (data.message || data.error) : '';
+                    throw new Error(errMsg || `HTTP ${response.status}`);
+                }
+            } catch (error) {
+                document.getElementById('statusDot').className = 'status-dot error';
+                const isProxyDown = error.message === 'Load failed' || error.message === 'Failed to fetch'
+                                 || error.message.toLowerCase().includes('network');
+                const onLocalhost = location.protocol === 'http:' || location.protocol === 'https:';
+                let msg, logMsg;
+                if (isProxyDown && !onLocalhost) {
+                    msg = '⚠️ CORS blocked — open via http://localhost:8181/pii_leak_detector.html';
+                    logMsg = '⚠️ Open via localhost:8181 instead of file://';
+                } else if (isProxyDown && onLocalhost) {
+                    msg = '⚠️ Proxy offline — run: python3 proxy.py';
+                    logMsg = '⚠️ Auto-proxy failed. Start proxy: python3 proxy.py in the tool folder.';
+                } else {
+                    msg = 'Failed: ' + error.message;
+                    logMsg = 'Fetch failed: ' + error.message;
+                }
+                document.getElementById('statusText').textContent = msg;
+                log('✗ ' + logMsg, 'error');
+            } finally {
+                document.getElementById('btnLogin').disabled = false;
+            }
+        }
+
+        function resetToken() {
+            if (document.getElementById('toggleLockToken').checked) {
+                log('Unlock token first before resetting', 'warn'); return;
+            }
+            authToken = '';
+            document.getElementById('tokenInput').value = '';
+            document.getElementById('tokenStatus').style.display = 'none';
+            document.getElementById('loginStatus').style.display = 'none';
+            checkTokenState();
+            log('Token resetted', 'info');
+        }
+
+        function handleTokenLock() {
+            const isLocked = document.getElementById('toggleLockToken').checked;
+            const tokenInput = document.getElementById('tokenInput');
+            const btnCurl   = document.getElementById('btnCurlFetch');
+
+            if (isLocked) {
+                tokenInput.setAttribute('disabled', 'true');
+                document.getElementById('btnLogin').setAttribute('disabled', 'true');
+                if (btnCurl) btnCurl.setAttribute('disabled', 'true');
+            } else {
+                tokenInput.removeAttribute('disabled');
+                document.getElementById('btnLogin').removeAttribute('disabled');
+                if (btnCurl) btnCurl.removeAttribute('disabled');
+            }
+            checkTokenState();
+        }
+
+        function checkTokenState() {
+            const tokenInput = document.getElementById('tokenInput');
+            if(tokenInput) {
+                const token = tokenInput.value.trim();
+                const isLocked = document.getElementById('toggleLockToken').checked;
+                const btnReset = document.getElementById('btnResetToken');
+                authToken = token; // sync global variable
+
+                if (token && !isLocked) {
+                    btnReset.removeAttribute('disabled');
+                } else {
+                    btnReset.setAttribute('disabled', 'true');
+                }
+
+                setEndpointsSectionEnabled(!!token);
+            }
+        }
+
+        function setEndpointsSectionEnabled(enabled) {
+            const section = document.getElementById('endpointsSection');
+            const hint    = document.getElementById('endpointsLockHint');
+            if (!section) return;
+            if (enabled) {
+                section.style.opacity       = '1';
+                section.style.pointerEvents = 'auto';
+                if (hint) hint.style.display = 'none';
+            } else {
+                section.style.opacity       = '0.45';
+                section.style.pointerEvents = 'none';
+                if (hint) hint.style.display = 'inline';
+                // Reset test/scan gate when token is removed
+                if (typeof setApiVerified === 'function') setApiVerified(false);
+                if (typeof setApiTestResult === 'function') setApiTestResult(null);
+                const testRow = document.getElementById('apiTestRow');
+                if (testRow) testRow.style.display = 'none';
+            }
+        }
+
+        function toggleTokenVisibility() {
+            const inp = document.getElementById('tokenInput');
+            const btn = document.getElementById('btnToggleToken');
+            if (!inp || !btn) return;
+            const isMasked = inp.type === 'password';
+            inp.type = isMasked ? 'text' : 'password';
+            btn.textContent = isMasked ? '🙈 Hide' : '👁 Show';
+            btn.style.color = isMasked ? '#00d4aa' : '#888';
+        }
+
+        // ── Postman-style Header Row Helpers (Auth section) ───────────────────
+        function piiAddHeaderRow() {
+            const container = document.getElementById('piiHeadersContainer');
+            const row = document.createElement('div');
+            row.className = 'pii-header-row';
+            row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;';
+            row.innerHTML = `
+                <input type="text" class="pii-hdr-key" placeholder="Key"
+                    style="padding:8px;font-size:12px;width:100%;background:#0f0f23;border:1px solid #2d3436;border-radius:8px;color:#fff;">
+                <input type="text" class="pii-hdr-val" placeholder="Value"
+                    style="padding:8px;font-size:12px;width:100%;background:#0f0f23;border:1px solid #2d3436;border-radius:8px;color:#fff;">
+                <button type="button" onclick="piiRemoveHeaderRow(this)" title="Remove row"
+                    style="background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.35);color:#ff4757;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:14px;line-height:1;">×</button>
+            `;
+            container.appendChild(row);
+            row.querySelector('.pii-hdr-key').focus();
+        }
+
+        function piiRemoveHeaderRow(btn) {
+            const row = btn.closest('.pii-header-row');
+            if (row) row.remove();
+        }
+
+        // ── Postman-style Header Row Helpers (API Endpoints section) ──────────
+        function apiAddHeaderRow() {
+            const container = document.getElementById('apiHeadersContainer');
+            const row = document.createElement('div');
+            row.className = 'api-header-row';
+            row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;';
+            row.innerHTML = `
+                <input type="text" class="api-hdr-key" placeholder="Key"
+                    style="padding:8px;font-size:12px;width:100%;background:#0f0f23;border:1px solid #2d3436;border-radius:8px;color:#fff;">
+                <input type="text" class="api-hdr-val" placeholder="Value"
+                    style="padding:8px;font-size:12px;width:100%;background:#0f0f23;border:1px solid #2d3436;border-radius:8px;color:#fff;">
+                <button type="button" onclick="apiRemoveHeaderRow(this)" title="Remove row"
+                    style="background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.35);color:#ff4757;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:14px;line-height:1;">×</button>
+            `;
+            container.appendChild(row);
+            row.querySelector('.api-hdr-key').focus();
+        }
+
+        function apiRemoveHeaderRow(btn) {
+            const row = btn.closest('.api-header-row');
+            if (row) row.remove();
+        }
+
+        /** Collect headers from the API Endpoints section rows */
+        function getEndpointHeaders() {
+            const headers = {};
+            document.querySelectorAll('#apiHeadersContainer .api-header-row').forEach(row => {
+                const key = row.querySelector('.api-hdr-key')?.value.trim();
+                const val = row.querySelector('.api-hdr-val')?.value.trim();
+                if (key && val) headers[key] = val;
+            });
+            return headers;
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        // AUTH TAB SWITCHER
+        // ══════════════════════════════════════════════════════════════
+        function toggleAuthTab(tab) {
+            const isManual = tab === 'manual';
+            document.getElementById('authPanelManual').style.display = isManual ? '' : 'none';
+            document.getElementById('authPanelCurl').style.display   = isManual ? 'none' : '';
+
+            const btnM = document.getElementById('authTabManual');
+            const btnC = document.getElementById('authTabCurl');
+            btnM.style.background = isManual ? '#00d4aa' : '#1a1a2e';
+            btnM.style.color      = isManual ? '#000'    : '#888';
+            btnC.style.background = isManual ? '#1a1a2e' : '#00d4aa';
+            btnC.style.color      = isManual ? '#888'    : '#000';
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        // cURL PARSER (robust — handles multiline, all common cURL flags)
+        // ══════════════════════════════════════════════════════════════
+
+        /**
+         * Parse a raw cURL string into { url, method, headers, body }
+         * Handles: -X, --request, -H, --header, -d, --data, --data-raw,
+         *          --data-binary, -u (basic auth), line continuations (\)
+         */
+        function parseCurlCommand(raw) {
+            // Normalise line continuations and collapse whitespace runs
+            let curl = raw
+                .replace(/\\\s*\n/g, ' ')   // line continuation
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            // ── Normalise "postman request [METHOD] URL" → "curl -X METHOD URL" ──
+            // Handles: "postman request 'URL'" or "postman request POST 'URL'"
+            curl = curl
+                .replace(/^postman\s+request\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+/i,
+                         (_, m) => `curl -X ${m.toUpperCase()} `)
+                .replace(/^postman\s+request\s+/i, 'curl ');
+
+            const result = { url: null, method: null, headers: {}, body: null };
+
+            // ── URL: first quoted or unquoted token that looks like a URL ──
+            const urlMatch = curl.match(/curl\s+(?:-[^\s]+\s+(?:'[^']*'|"[^"]*"|\S+)\s+)*['"]?(https?:\/\/[^\s'"]+)['"]?/i)
+                          || curl.match(/['"]?(https?:\/\/[^\s'"]+)['"]?/i);
+            if (urlMatch) result.url = urlMatch[1] || urlMatch[0];
+
+            // Better URL extraction: find the argument that is a URL
+            const tokens = tokeniseCurl(curl);
+            let skipNext = false;
+            for (let i = 0; i < tokens.length; i++) {
+                if (skipNext) { skipNext = false; continue; }
+                const t = tokens[i];
+                if (/^-X$|^--request$/.test(t))  { result.method = tokens[++i]?.toUpperCase(); continue; }
+                if (/^-H$|^--header$/.test(t))   {
+                    const hdr = tokens[++i] || '';
+                    const colon = hdr.indexOf(':');
+                    if (colon > -1) {
+                        const k = hdr.slice(0, colon).trim();
+                        const v = hdr.slice(colon + 1).trim();
+                        result.headers[k] = v;
+                    }
+                    continue;
+                }
+                // ── body flags: -d, --data*, --body (Postman export) ──
+                if (/^-d$|^--data$|^--data-raw$|^--data-binary$|^--data-urlencode$|^--body$/.test(t)) {
+                    result.body = tokens[++i] || null;
+                    continue;
+                }
+                if (/^-u$|^--user$/.test(t)) { skipNext = true; continue; } // skip basic auth value
+                if (!t.startsWith('-') && /^https?:\/\//i.test(t)) {
+                    result.url = t;
+                }
+            }
+
+            // Infer method
+            if (!result.method) result.method = result.body ? 'POST' : 'GET';
+
+            // Parse body as JSON if possible
+            if (result.body) {
+                try { result.bodyParsed = JSON.parse(result.body); }
+                catch { result.bodyParsed = null; }
+            }
+
+            return result;
+        }
+
+        /** Tokenise a cURL command respecting single/double quoted strings */
+        function tokeniseCurl(str) {
+            const tokens = [];
+            let cur = '', inSingle = false, inDouble = false;
+            for (let i = 0; i < str.length; i++) {
+                const c = str[i];
+                if (c === "'" && !inDouble) { inSingle = !inSingle; continue; }
+                if (c === '"' && !inSingle) { inDouble = !inDouble; continue; }
+                if (c === ' ' && !inSingle && !inDouble) {
+                    if (cur) { tokens.push(cur); cur = ''; }
+                } else {
+                    cur += c;
+                }
+            }
+            if (cur) tokens.push(cur);
+            return tokens;
+        }
+
+        // Live preview on paste/type
+        function onCurlInput() {
+            const raw = document.getElementById('curlInput').value.trim();
+            const preview = document.getElementById('curlParsedPreview');
+            const content = document.getElementById('curlPreviewContent');
+            if (!raw) { preview.style.display = 'none'; return; }
+
+            try {
+                const p = parseCurlCommand(raw);
+                preview.style.display = 'block';
+                content.innerHTML = [
+                    `<span style="color:#74b9ff;">URL</span>    ${p.url || '<em style="color:#636e72;">not found</em>'}`,
+                    `<span style="color:#74b9ff;">Method</span> ${p.method || 'GET'}`,
+                    Object.keys(p.headers).length
+                        ? `<span style="color:#74b9ff;">Headers</span> ${Object.entries(p.headers).map(([k,v]) => `${k}: ${v}`).join(' | ')}`
+                        : `<span style="color:#636e72;">Headers  (none)</span>`,
+                    p.body
+                        ? `<span style="color:#74b9ff;">Body</span>   ${p.body.slice(0, 120)}${p.body.length > 120 ? '…' : ''}`
+                        : `<span style="color:#636e72;">Body     (none)</span>`
+                ].join('<br>');
+            } catch(e) {
+                document.getElementById('curlParsedPreview').style.display = 'none';
+            }
+        }
+
+        function clearCurlInput() {
+            document.getElementById('curlInput').value = '';
+            document.getElementById('curlParsedPreview').style.display = 'none';
+            document.getElementById('curlStatusMsg').style.display = 'none';
+        }
+
+        function setCurlStatus(msg, type) {
+            const el = document.getElementById('curlStatusMsg');
+            el.style.display = 'block';
+            el.textContent = msg;
+            const colors = { success: ['rgba(46,213,115,0.15)','#2ed573','#2ed57344'],
+                             error:   ['rgba(255,71,87,0.15)', '#ff4757','#ff475744'],
+                             info:    ['rgba(255,165,0,0.15)', '#ffa502','#ffa50244'] };
+            const [bg, fg, bd] = colors[type] || colors.info;
+            el.style.background = bg; el.style.color = fg; el.style.border = `1px solid ${bd}`;
+        }
+
+        /** Parse cURL and call the URL to get the token */
+        async function parseCurlAndFetch() {
+            const isLocked = document.getElementById('toggleLockToken').checked;
+            if (isLocked && document.getElementById('tokenInput').value.trim()) {
+                setCurlStatus('⛔ Token is locked — unlock first to fetch a new one.', 'info'); return;
+            }
+
+            const raw = document.getElementById('curlInput').value.trim();
+            if (!raw) { setCurlStatus('❌ Please paste a cURL command first.', 'error'); return; }
+
+            let parsed;
+            try { parsed = parseCurlCommand(raw); }
+            catch(e) { setCurlStatus('❌ Failed to parse cURL: ' + e.message, 'error'); return; }
+
+            if (!parsed.url) { setCurlStatus('❌ Could not extract URL from cURL command.', 'error'); return; }
+
+            const btn = document.getElementById('btnCurlFetch');
+            btn.setAttribute('disabled', 'true');
+            btn.textContent = '⏳ Fetching...';
+            setCurlStatus('⏳ Sending request to ' + parsed.url + ' …', 'info');
+            log('cURL Import → ' + parsed.method + ' ' + parsed.url, 'info');
+
+            try {
+                const options = { method: parsed.method, headers: parsed.headers };
+                if (parsed.body) options.body = parsed.body;
+
+                log(parsed.method + ' → ' + parsed.url, 'info');
+                const { resp, viaProxy } = await smartFetch(parsed.url, options);
+                if (viaProxy) log('✓ Request routed via local proxy', 'info');
+                let data;
+                try { data = JSON.parse(await resp.text()); } catch { data = null; }
+
+                if (!resp.ok) {
+                    const msg = (data?.message || data?.error || `HTTP ${resp.status}`);
+                    throw new Error(msg);
+                }
+
+                // Smart token extraction (same logic as doLogin)
+                const KNOWN = ['token','access_token','accessToken','sessionToken','idToken','bearer','jwt','auth_token'];
+                let token = null;
+
+                function findToken(obj) {
+                    if (!obj || typeof obj !== 'object') return;
+                    for (const k of KNOWN) { if (obj[k] && typeof obj[k] === 'string') { token = obj[k]; return; } }
+                    for (const w of ['data','result','payload']) {
+                        if (obj[w]) { findToken(obj[w]); if (token) return; }
+                    }
+                    for (const v of Object.values(obj)) {
+                        if (typeof v === 'string' && /^eyJ/.test(v)) { token = v; return; }
+                    }
+                }
+                findToken(data);
+
+                if (!token && typeof data === 'string' && data.length > 10) token = data;
+
+                if (!token) {
+                    setCurlStatus('⚠️ Request succeeded but token not found in response. Check the response structure.', 'info');
+                    log('Token not found. Response: ' + JSON.stringify(data || {}).slice(0, 200), 'warn');
+                    return;
+                }
+
+                // ── Store token ──
+                authToken = token;
+                const inp = document.getElementById('tokenInput');
+                inp.value = token;
+                document.getElementById('tokenStatus').style.display = 'inline';
+                document.getElementById('loginStatus').style.display = 'flex';
+                document.getElementById('statusDot').className = 'status-dot success';
+                document.getElementById('statusText').textContent = 'Token fetched via cURL ✓';
+                checkTokenState();
+                setCurlStatus('✓ Token successfully extracted & stored!', 'success');
+                log('Token obtained via cURL import ✓', 'success');
+
+            } catch(e) {
+                const isProxyDown = e.message === 'Load failed' || e.message === 'Failed to fetch'
+                                 || e.message.toLowerCase().includes('network');
+                const onLocalhost = location.protocol === 'http:' || location.protocol === 'https:';
+                let errMsg;
+                if (isProxyDown && !onLocalhost) {
+                    errMsg = '⚠️ CORS blocked — open via http://localhost:8181/pii_leak_detector.html';
+                } else if (isProxyDown && onLocalhost) {
+                    errMsg = '⚠️ Proxy offline — run: python3 proxy.py';
+                } else {
+                    errMsg = '❌ Request failed: ' + e.message;
+                }
+                setCurlStatus(errMsg, 'error');
+                log('cURL fetch error: ' + e.message, 'error');
+            } finally {
+                btn.removeAttribute('disabled');
+                btn.textContent = '🔑 Parse & Get Token';
+            }
+        }
+
+        /** Fill Manual Tab fields from the parsed cURL */
+        function parseCurlToManual() {
+            const raw = document.getElementById('curlInput').value.trim();
+            if (!raw) { setCurlStatus('❌ No cURL pasted yet.', 'error'); return; }
+
+            let parsed;
+            try { parsed = parseCurlCommand(raw); }
+            catch(e) { setCurlStatus('❌ Parse failed: ' + e.message, 'error'); return; }
+
+            // Fill HTTP Method
+            const methodSel = document.getElementById('authMethod');
+            if (methodSel && parsed.method) {
+                const m = parsed.method.toUpperCase();
+                const opt = [...methodSel.options].find(o => o.value === m);
+                if (opt) methodSel.value = m;
+                onAuthMethodChange(); // trigger payload show/hide
+            }
+
+            // Fill URL
+            if (parsed.url) document.getElementById('authBaseUrl').value = parsed.url;
+
+            // Fill header rows
+            const container = document.getElementById('piiHeadersContainer');
+            container.innerHTML = '';
+            const entries = Object.entries(parsed.headers);
+            if (entries.length === 0) entries.push(['Content-Type','application/json']);
+            if (entries.length === 1) entries.push(['','']);
+            entries.forEach(([k, v]) => {
+                const row = document.createElement('div');
+                row.className = 'pii-header-row';
+                row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;';
+                row.innerHTML = `
+                    <input type="text" class="pii-hdr-key" placeholder="Key" value="${escHtml(k)}"
+                        style="padding:8px;font-size:12px;width:100%;background:#0f0f23;border:1px solid #2d3436;border-radius:8px;color:#fff;">
+                    <input type="text" class="pii-hdr-val" placeholder="Value" value="${escHtml(v)}"
+                        style="padding:8px;font-size:12px;width:100%;background:#0f0f23;border:1px solid #2d3436;border-radius:8px;color:#fff;">
+                    <button type="button" onclick="piiRemoveHeaderRow(this)" title="Remove"
+                        style="background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.35);color:#ff4757;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:14px;line-height:1;">×</button>
+                `;
+                container.appendChild(row);
+            });
+
+            // Fill payload (only if method needs it)
+            const isGET = (parsed.method === 'GET' || parsed.method === 'DELETE');
+            if (parsed.body && !isGET) {
+                try {
+                    document.getElementById('authPayload').value = JSON.stringify(JSON.parse(parsed.body), null, 2);
+                } catch {
+                    document.getElementById('authPayload').value = parsed.body;
+                }
+            } else if (isGET) {
+                document.getElementById('authPayload').value = '';
+            }
+
+            setCurlStatus('✓ Manual tab filled from cURL — review below.', 'success');
+            toggleAuthTab('manual');
+        }
+
+        function escHtml(str) {
+            return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        // Phone Number Detection (matching your script)
+        function extractPhoneNumbersFromKeys(obj, allowedKeys) {
+            const foundPhones = [];
+
+            function recursiveSearch(obj) {
+                if (typeof obj === 'object' && obj !== null) {
+                    if (Array.isArray(obj)) {
+                        obj.forEach(item => recursiveSearch(item));
+                    } else {
+                        Object.entries(obj).forEach(([key, value]) => {
+                            if (allowedKeys.includes(key.toLowerCase())) {
+                                const valStr = String(value);
+                                const digits = valStr.replace(/\D/g, '');
+                                if (digits.length >= 8 && digits.length <= 14) {
+                                    if (/^\d+$/.test(valStr) || valStr.startsWith('+')) {
+                                        foundPhones.push({ key: key, value: value });
+                                    }
+                                }
+                            }
+                            recursiveSearch(value);
+                        });
+                    }
+                }
+            }
+
+            recursiveSearch(obj);
+            return foundPhones;
+        }
+
+        // Sensitive Keys Detection (matching your script)
+        function extractSensitiveKeys(obj, allowedKeys) {
+            const found = [];
+
+            function recursiveSearch(obj) {
+                if (typeof obj === 'object' && obj !== null) {
+                    if (Array.isArray(obj)) {
+                        obj.forEach(item => recursiveSearch(item));
+                    } else {
+                        Object.entries(obj).forEach(([key, value]) => {
+                            if (allowedKeys.includes(key.toLowerCase()) && !isExcluded(value)) {
+                                found.push({ key: key, value: value, type: key.toUpperCase() });
+                            }
+                            recursiveSearch(value);
+                        });
+                    }
+                }
+            }
+
+            recursiveSearch(obj);
+            return found;
+        }
+
+        // Email Detection from Keys
+        function extractEmailsFromKeys(obj, allowedKeys) {
+            const found = [];
+
+            function recursiveSearch(obj) {
+                if (typeof obj === 'object' && obj !== null) {
+                    if (Array.isArray(obj)) {
+                        obj.forEach(item => recursiveSearch(item));
+                    } else {
+                        Object.entries(obj).forEach(([key, value]) => {
+                            if (allowedKeys.includes(key.toLowerCase()) && !isExcluded(value)) {
+                                const valStr = String(value);
+                                if (PII_PATTERNS.email.test(valStr)) {
+                                    found.push({ key: key, value: value });
+                                }
+                            }
+                            recursiveSearch(value);
+                        });
+                    }
+                }
+            }
+
+            recursiveSearch(obj);
+            return found;
+        }
+
+        // Regex-based PII Detection
+        function extractPIIFromText(text, piiTypes) {
+            const findings = [];
+
+            if (piiTypes.includes('email')) {
+                const matches = text.match(PII_PATTERNS.email) || [];
+                matches.forEach(m => findings.push({ type: 'EMAIL_ADDRESS', key: 'email', value: m }));
+            }
+
+            if (piiTypes.includes('ip')) {
+                const matches = text.match(PII_PATTERNS.ip) || [];
+                matches.forEach(m => findings.push({ type: 'IP_ADDRESS', key: 'ip', value: m }));
+            }
+
+            if (piiTypes.includes('nik')) {
+                const matches = text.match(PII_PATTERNS.nik) || [];
+                matches.forEach(m => findings.push({ type: 'NIK', key: 'nik', value: m }));
+            }
+
+            if (piiTypes.includes('credit_card')) {
+                const matches = text.match(PII_PATTERNS.credit_card) || [];
+                matches.forEach(m => findings.push({ type: 'CREDIT_CARD', key: 'card', value: m }));
+            }
+
+            if (piiTypes.includes('jwt')) {
+                const matches = text.match(PII_PATTERNS.jwt) || [];
+                matches.forEach(m => findings.push({ type: 'JWT_TOKEN', key: 'token', value: m }));
+            }
+
+            return findings;
+        }
+
+        // Get Active PII Types
+        function getActivePIITypes() {
+            const types = [];
+            document.querySelectorAll('[data-pii]:checked').forEach(cb => types.push(cb.dataset.pii));
+            return types;
+        }
+
+        // Update Stats
+        function updateStats() {
+            document.getElementById('statTotal').textContent = stats.total;
+            document.getElementById('statSuccess').textContent = stats.success;
+            document.getElementById('statFail').textContent = stats.fail;
+            document.getElementById('statEmail').textContent = stats.email;
+            document.getElementById('statPhone').textContent = stats.phone;
+            document.getElementById('statSensitive').textContent = stats.sensitive;
+            document.getElementById('statRetried').textContent = stats.retried;
+            document.getElementById('statDuplicates').textContent = stats.duplicates;
+            document.getElementById('statCritical').textContent = stats.critical;
+            document.getElementById('statHigh').textContent = stats.high;
+            document.getElementById('statMedium').textContent = stats.medium;
+
+            // Calculate average response time
+            if (responseTimes.length > 0) {
+                const avgTime = Math.round(responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length);
+                document.getElementById('statAvgTime').textContent = avgTime + 'ms';
+            }
+        }
+
+        // Update Progress
+        function updateProgress(current, total, text) {
+            const percent = Math.round((current / total) * 100);
+            document.getElementById('progressFill').style.width = `${percent}%`;
+            document.getElementById('progressText').textContent = text;
+            document.getElementById('progressPercent').textContent = `${percent}%`;
+        }
+
+        // Stop Scan
+        function stopScan() {
+            isStopped = true;
+            isPaused = false;
+            log('🛑 Scan STOPPED by user', 'error');
+            document.getElementById('btnPause').innerHTML = '⏸️ Pause';
+            document.getElementById('btnPause').style.background = '#ffa502';
+            finishScan();
+        }
+
+        // Toggle Pause
+        function togglePause() {
+            isPaused = !isPaused;
+            if (isPaused) {
+                log('⏸️ Scan PAUSED - Click Resume to continue', 'warn');
+                document.getElementById('btnPause').innerHTML = '▶️ Resume';
+                document.getElementById('btnPause').style.background = '#2ed573';
+                document.getElementById('progressText').textContent = 'PAUSED - Click Resume to continue';
+            } else {
+                log('▶️ Scan RESUMED', 'success');
+                document.getElementById('btnPause').innerHTML = '⏸️ Pause';
+                document.getElementById('btnPause').style.background = '#ffa502';
+            }
+        }
+
+        // Wait while paused
+        async function waitWhilePaused() {
+            while (isPaused && !isStopped) {
+                await new Promise(r => setTimeout(r, 100));
+            }
+        }
+
+        // Finish Scan (cleanup)
+        function finishScan() {
+            document.getElementById('btnScan').disabled = false;
+            document.getElementById('controlButtons').style.display = 'none';
+            renderGroupedView();
+        }
+
+        // Get Base Endpoints (without query params applied)
+        function getBaseEndpoints() {
+            let baseEndpoints = [];
+
+            if (inputMode === 'manual') {
+                baseEndpoints = document.getElementById('endpoints').value
+                    .split('\n')
+                    .map(e => e.trim())
+                    .filter(e => e);
+            } else if (fileData) {
+                const selectedColumns = [];
+                document.querySelectorAll('#columnSelector input:checked').forEach(cb => {
+                    selectedColumns.push(cb.value);
+                });
+
+                const colIndices = selectedColumns.map(col => fileData.columns.indexOf(col));
+
+                fileData.rows.forEach(row => {
+                    colIndices.forEach(idx => {
+                        if (idx >= 0 && row[idx]) {
+                            baseEndpoints.push(String(row[idx]).trim());
+                        }
+                    });
+                });
+
+                baseEndpoints = [...new Set(baseEndpoints)].filter(e => e);
+            }
+
+            return baseEndpoints;
+        }
+
+        // Get Query Variations for a single endpoint
+        function getQueryVariations(endpoint) {
+            const baseParams = getTags('baseQueryParamsContainer').join('&');
+            const fieldVariations = getTags('fieldVariationsContainer');
+            const includeBaseOnly = document.getElementById('includeBaseOnly').checked;
+            const includeNoParams = document.getElementById('includeNoParams').checked;
+
+            const result = [];
+
+            // Remove existing query params from endpoint if any
+            const [basePath, existingParams] = endpoint.split('?');
+
+            // 1. No params version
+            if (includeNoParams) {
+                result.push(basePath);
+            }
+
+            // 2. Base params only version
+            if (includeBaseOnly && baseParams) {
+                const params = existingParams ? `${existingParams}&${baseParams}` : baseParams;
+                result.push(`${basePath}?${params}`);
+            }
+
+            // 3. Base params + each field variation
+            fieldVariations.forEach(fieldVar => {
+                let params = '';
+                if (existingParams) {
+                    params = existingParams;
+                }
+                if (baseParams) {
+                    params = params ? `${params}&${baseParams}` : baseParams;
+                }
+                params = params ? `${params}&${fieldVar}` : fieldVar;
+                result.push(`${basePath}?${params}`);
+            });
+
+            return [...new Set(result)]; // Remove duplicates
+        }
+
+        // Get total request count
+        function getTotalRequestCount() {
+            const baseEndpoints = getBaseEndpoints();
+            const platforms = getSelectedPlatforms();
+            let variationsPerEndpoint = 0;
+
+            if (baseEndpoints.length > 0) {
+                variationsPerEndpoint = getQueryVariations(baseEndpoints[0]).length;
+            }
+
+            return baseEndpoints.length * variationsPerEndpoint * platforms.length;
+        }
+
+        // Update Query Preview
+        function updateQueryPreview() {
+            const sampleEndpoint = '/reviews/reports';
+            const baseParams = getTags('baseQueryParamsContainer').join('&');
+            const fieldVariations = getTags('fieldVariationsContainer');
+            const includeBaseOnly = document.getElementById('includeBaseOnly').checked;
+            const includeNoParams = document.getElementById('includeNoParams').checked;
+
+            const preview = [];
+            if (includeNoParams) preview.push(sampleEndpoint);
+            if (includeBaseOnly && baseParams) preview.push(`${sampleEndpoint}?${baseParams}`);
+            fieldVariations.forEach(fv => {
+                const params = baseParams ? `${baseParams}&${fv}` : fv;
+                preview.push(`${sampleEndpoint}?${params}`);
+            });
+
+            const totalVariations = (includeNoParams ? 1 : 0) + (includeBaseOnly && baseParams ? 1 : 0) + fieldVariations.length;
+
+            document.getElementById('queryPreview').innerHTML =
+                preview.map(p => `• ${p}`).join('<br>') +
+                (totalVariations > preview.length ? `<br><span style="color:#888;">... and ${totalVariations - preview.length} more variations</span>` : '') +
+                `<br><strong style="color:#ffeaa7;">Total: ${totalVariations} variation(s) per endpoint × all platforms</strong>` +
+                `<br><span style="color:#4ecdc4;">Order: Endpoint → All Variations → All Platforms → Next Endpoint</span>`;
+        }
+
+        // Add event listeners for preview update
+        document.addEventListener('DOMContentLoaded', () => {
+            // Watch tag containers for changes via MutationObserver
+            ['baseQueryParamsContainer', 'fieldVariationsContainer'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) new MutationObserver(updateQueryPreview).observe(el, { childList: true, subtree: true });
+            });
+            document.getElementById('includeBaseOnly').addEventListener('change', updateQueryPreview);
+            document.getElementById('includeNoParams').addEventListener('change', updateQueryPreview);
+            updateQueryPreview();
+        });
+
+        // Result Views
+        function switchResultView(view) {
+            document.querySelectorAll('#resultsSection .tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tableView').style.display = view === 'table' ? 'block' : 'none';
+            document.getElementById('groupedView').style.display = view === 'grouped' ? 'block' : 'none';
+        }
+
+        // Add to Results Table
+        function addToResultsTable(endpoint, platform, type, key, value, responseTime, isDuplicate) {
+            const tbody = document.getElementById('resultsTableBody');
+            const typeClass = type.includes('EMAIL') ? 'type-email' :
+                              type.includes('PHONE') ? 'type-phone' :
+                              type.includes('IP') ? 'type-ip' : 'type-sensitive';
+
+            const severity = getSeverity(type, key);
+            const severityClass = `badge-${severity.toLowerCase()}`;
+
+            const row = document.createElement('tr');
+            row.dataset.type = type;
+            row.dataset.severity = severity;
+            row.dataset.platform = platform;
+            row.dataset.endpoint = endpoint;
+            row.dataset.value = String(value);
+            row.dataset.duplicate = isDuplicate ? 'true' : 'false';
+
+            row.innerHTML = `
+                <td style="max-width: 250px; word-break: break-all;">${endpoint}</td>
+                <td>${platform}</td>
+                <td class="${typeClass}">${type}</td>
+                <td><span class="badge ${severityClass}">${severity}</span></td>
+                <td>${key}</td>
+                <td style="max-width: 150px; word-break: break-all;">${String(value).substring(0, 80)}${isDuplicate ? ' <span class="badge badge-duplicate">DUP</span>' : ''}</td>
+                <td>${responseTime || '-'}ms</td>
+                <td><button class="copy-btn" onclick="copyToClipboard('${String(value).replace(/'/g, "\\'")}')">Copy</button></td>
+            `;
+            tbody.appendChild(row);
+
+            // Update counts
+            document.getElementById('filteredCount').textContent = tbody.querySelectorAll('tr').length;
+            document.getElementById('totalCount').textContent = tbody.querySelectorAll('tr').length;
+        }
+
+        // Main Scan Function
+        async function startScan() {
+            // Reset
+            scanResults = [];
+            csvData = [];
+            failedRequests = [];
+            responseTimes = [];
+            stats = { total: 0, success: 0, fail: 0, email: 0, phone: 0, ip: 0, sensitive: 0, retried: 0, duplicates: 0, critical: 0, high: 0, medium: 0, low: 0 };
+            isStopped = false;
+            isPaused = false;
+            document.getElementById('resultsTableBody').innerHTML = '';
+            document.getElementById('groupedResults').innerHTML = '';
+            document.getElementById('logBox').innerHTML = '';
+            document.getElementById('controlButtons').style.display = 'flex';
+            document.getElementById('btnPause').innerHTML = '⏸️ Pause';
+            document.getElementById('btnPause').style.background = '#ffa502';
+
+            // Get config
+            const token = document.getElementById('tokenInput')?.value.trim() || (authToken ? authToken : '');
+            const baseUrl = document.getElementById('apiBaseUrl')?.value.trim() || '';
+            const httpMethod = document.getElementById('httpMethod')?.value || 'GET';
+            const requestBody = document.getElementById('requestBody')?.value.trim() || '';
+            const requestDelay = parseInt(document.getElementById('requestDelay')?.value) || 100;
+            const retryCount = parseInt(document.getElementById('retryCount')?.value) || 0;
+            const retryDelay = parseInt(document.getElementById('retryDelay')?.value) || 500;
+            const requestTimeout = (parseInt(document.getElementById('requestTimeout')?.value) || 30) * 1000;
+            const baseEndpoints = getBaseEndpoints();
+            const platforms = getSelectedPlatforms();
+            const phoneKeys = getTags('phoneKeysContainer');
+            const sensitiveKeys = getTags('sensitiveKeysContainer');
+            const emailKeys = getTags('emailKeysContainer');
+            const piiTypes = getActivePIITypes();
+            const additionalHeaders = { ...getHeaders(), ...getEndpointHeaders() };
+
+            if (!baseUrl) {
+                log('API Base URL is required!', 'error');
+                document.getElementById('apiBaseUrl')?.focus();
+                return;
+            }
+
+            if (baseEndpoints.length === 0) {
+                log('At least one endpoint is required!', 'error');
+                document.getElementById('endpoints')?.focus();
+                return;
+            }
+
+            if (!token) {
+                log('Please login or provide a token!', 'error');
+                return;
+            }
+
+            if (platforms.length === 0) {
+                log('Please select at least one platform!', 'error');
+                return;
+            }
+
+            // ── Preflight: re-verify the first endpoint returns 200 ──
+            log('🔍 Pre-scan API check…', 'info');
+            const preflight = await preflightCheck();
+            if (!preflight.ok) {
+                const btn = document.getElementById('btnScan');
+                btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer';
+                showApiStatusModal(preflight.status, preflight.statusText);
+                log(`❌ Pre-scan check failed — HTTP ${preflight.status} ${preflight.statusText}`, 'error');
+                return;
+            }
+            log(`✅ Pre-scan check passed — 200 OK`, 'info');
+
+            const baseQueryParams = getTags('baseQueryParamsContainer').join('&');
+            const fieldVariationsCount = getTags('fieldVariationsContainer').length;
+
+            // Calculate total requests
+            const sampleVariations = getQueryVariations(baseEndpoints[0]);
+            const totalRequests = baseEndpoints.length * sampleVariations.length * platforms.length;
+
+            log(`Starting scan...`, 'info');
+            log(`HTTP Method: ${httpMethod}`, 'info');
+            log(`Base endpoints: ${baseEndpoints.length}`, 'info');
+            log(`Query variations per endpoint: ${sampleVariations.length}`, 'info');
+            log(`Platforms: ${platforms.length}`, 'info');
+            log(`Total requests: ${totalRequests}`, 'info');
+            log(`Request delay: ${requestDelay}ms | Retry: ${retryCount} | Timeout: ${requestTimeout/1000}s`, 'info');
+            log(`Base query params: ${baseQueryParams || '(none)'}`, 'info');
+            log(`Field variations: ${fieldVariationsCount}`, 'info');
+            log(`Phone keys: ${phoneKeys.join(', ')}`, 'info');
+            log(`Sensitive keys: ${sensitiveKeys.join(', ')}`, 'info');
+            log(`PII types: ${piiTypes.join(', ')}`, 'info');
+
+            // Show sections
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('statsSection').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('btnScan').disabled = true;
+
+            let currentRequest = 0;
+
+            // Scan: Endpoint → Variations → Platforms
+            for (const baseEndpoint of baseEndpoints) {
+                if (isStopped) break;
+
+                const variations = getQueryVariations(baseEndpoint);
+                log(`\n==================== Endpoint: ${baseEndpoint} (${variations.length} variations) ====================`, 'info');
+
+                for (const endpoint of variations) {
+                    if (isStopped) break;
+
+                    log(`\n--- Testing: ${endpoint} ---`, 'info');
+
+                    for (const platform of platforms) {
+                        // Check for stop
+                        if (isStopped) break;
+
+                        // Check for pause
+                        await waitWhilePaused();
+                        if (isStopped) break;
+
+                        currentRequest++;
+                        const url = baseUrl + endpoint;
+                        updateProgress(currentRequest, totalRequests, `[${platform}] ${endpoint}`);
+
+                        const headers = {
+                            'Authorization': token.startsWith('Bearer ') ? token : 'Bearer ' + token,
+                            'soc-platform': platform,
+                            'Content-Type': 'application/json',
+                            ...additionalHeaders
+                        };
+
+                        try {
+                        // Build fetch options
+                        const fetchOptions = {
+                            method: httpMethod,
+                            headers: headers
+                        };
+                        if (['POST', 'PUT', 'PATCH'].includes(httpMethod) && requestBody) {
+                            fetchOptions.body = requestBody;
+                        }
+
+                        // Retry logic
+                        let response = null;
+                        let lastError = null;
+                        let responseTime = 0;
+
+                        for (let attempt = 0; attempt <= retryCount; attempt++) {
+                            try {
+                                const startTime = Date.now();
+
+                                // Fetch with timeout (via smartFetch for CORS bypass)
+                                const controller = new AbortController();
+                                const timeoutId = setTimeout(() => controller.abort(), requestTimeout);
+                                fetchOptions.signal = controller.signal;
+
+                                const smartResult = await smartFetch(url, fetchOptions);
+                                clearTimeout(timeoutId);
+                                response = smartResult.resp;
+
+                                responseTime = Date.now() - startTime;
+                                responseTimes.push(responseTime);
+
+                                if (response.ok || attempt === retryCount) break;
+
+                                // Retry on failure
+                                if (attempt < retryCount) {
+                                    log(`⟳ Retry ${attempt + 1}/${retryCount} for ${url}`, 'warn');
+                                    stats.retried++;
+                                    await new Promise(r => setTimeout(r, retryDelay));
+                                }
+                            } catch (err) {
+                                lastError = err;
+                                if (attempt < retryCount) {
+                                    log(`⟳ Retry ${attempt + 1}/${retryCount} for ${url} (${err.message})`, 'warn');
+                                    stats.retried++;
+                                    await new Promise(r => setTimeout(r, retryDelay));
+                                }
+                            }
+                        }
+
+                        if (!response && lastError) {
+                            throw lastError;
+                        }
+
+                        stats.total++;
+                        log(`[${platform}] ${url} --> ${response.status} (${responseTime}ms)`, 'info');
+
+                        if (response.ok) {
+                            stats.success++;
+                            const responseText = await response.text();
+                            let jsonData = null;
+
+                            try {
+                                jsonData = JSON.parse(responseText);
+                            } catch (e) {
+                                // Not JSON, use text
+                            }
+
+                            const findings = [];
+
+                            // 1. Extract emails from specific keys
+                            if (jsonData && piiTypes.includes('email')) {
+                                const emails = extractEmailsFromKeys(jsonData, emailKeys);
+                                emails.forEach(e => {
+                                    if (!isExcluded(e.value)) {
+                                        findings.push({ type: 'EMAIL_ADDRESS', key: e.key, value: e.value });
+                                        stats.email++;
+                                    }
+                                });
+
+                                // Also regex-based email detection
+                                const regexEmails = responseText.match(PII_PATTERNS.email) || [];
+                                regexEmails.forEach(email => {
+                                    if (!findings.some(f => f.value === email)) {
+                                        findings.push({ type: 'EMAIL_ADDRESS', key: 'email', value: email });
+                                        stats.email++;
+                                    }
+                                });
+                            }
+
+                            // 2. Extract phone numbers from specific keys
+                            if (jsonData && piiTypes.includes('phone')) {
+                                const phones = extractPhoneNumbersFromKeys(jsonData, phoneKeys);
+                                phones.forEach(p => {
+                                    if (!isExcluded(p.value)) {
+                                        findings.push({ type: 'PHONE_NUMBER', key: p.key, value: p.value });
+                                        stats.phone++;
+                                    }
+                                });
+                            }
+
+                            // 3. Extract IPs
+                            if (piiTypes.includes('ip')) {
+                                const ips = responseText.match(PII_PATTERNS.ip) || [];
+                                ips.forEach(ip => {
+                                    findings.push({ type: 'IP_ADDRESS', key: 'ip', value: ip });
+                                });
+                            }
+
+                            // 4. Extract sensitive keys
+                            if (jsonData) {
+                                const sensitiveFindings = extractSensitiveKeys(jsonData, sensitiveKeys);
+                                sensitiveFindings.forEach(f => {
+                                    findings.push(f);
+                                    stats.sensitive++;
+                                });
+                            }
+
+                            // 5. Additional PII patterns
+                            const textFindings = extractPIIFromText(responseText, piiTypes);
+                            textFindings.forEach(f => {
+                                if (!findings.some(existing => existing.value === f.value && existing.type === f.type)) {
+                                    findings.push(f);
+                                }
+                            });
+
+                            // Log and store findings
+                            if (findings.length > 0) {
+                                log(`🚨 PII FOUND in ${url}: ${findings.length} item(s)`, 'pii');
+                                findings.forEach(f => {
+                                    const severity = getSeverity(f.type, f.key);
+                                    // Track severity stats
+                                    if (severity === 'CRITICAL') stats.critical++;
+                                    else if (severity === 'HIGH') stats.high++;
+                                    else if (severity === 'MEDIUM') stats.medium++;
+                                    else stats.low++;
+
+                                    log(`   → [${severity}] ${f.type} - ${f.key}: ${String(f.value).substring(0, 50)}...`, 'warn');
+                                    addToResultsTable(url, platform, f.type, f.key, f.value, responseTime, false);
+                                    csvData.push({
+                                        endpoint: url,
+                                        platform: platform,
+                                        type: f.type,
+                                        key: f.key,
+                                        value: f.value,
+                                        severity: severity,
+                                        responseTime: responseTime
+                                    });
+                                });
+                            } else {
+                                log(`✓ Clean: ${url} (${responseTime}ms)`, 'success');
+                            }
+
+                            scanResults.push({
+                                url: url,
+                                platform: platform,
+                                status: response.status,
+                                responseTime: responseTime,
+                                findings: findings
+                            });
+
+                        } else {
+                            stats.fail++;
+                            log(`✗ Failed: ${url} [Status: ${response.status}]`, 'error');
+                            failedRequests.push({ url, platform, status: response.status });
+                            scanResults.push({
+                                url: url,
+                                platform: platform,
+                                status: response.status,
+                                error: true
+                            });
+                        }
+
+                        } catch (error) {
+                            stats.fail++;
+                            stats.total++;
+                            log(`✗ Error: ${url} - ${error.message}`, 'error');
+                            failedRequests.push({ url, platform, error: error.message });
+                        }
+
+                        updateStats();
+                        await new Promise(r => setTimeout(r, requestDelay));
+                    }
+                }
+            }
+
+            // Detect duplicates
+            detectDuplicates();
+
+            // Populate platform filter
+            populatePlatformFilter();
+
+            // Calculate average response time
+            const avgTime = responseTimes.length > 0 ?
+                Math.round(responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length) : 0;
+
+            // Summary
+            if (isStopped) {
+                updateProgress(currentRequest, totalRequests, 'Scan stopped by user');
+                log(`\n==================== SCAN STOPPED ====================`, 'error');
+            } else {
+                updateProgress(totalRequests, totalRequests, 'Scan complete!');
+                log(`\n==================== SCAN COMPLETE ====================`, 'success');
+            }
+
+            log(`Total endpoints checked: ${stats.total}`, 'info');
+            log(`Successful: ${stats.success}`, 'success');
+            log(`Failed: ${stats.fail}${failedRequests.length > 0 ? ' (can retry)' : ''}`, 'error');
+            log(`Retried: ${stats.retried}`, 'info');
+            log(`Avg Response Time: ${avgTime}ms`, 'info');
+            log(`\n--- PII Summary ---`, 'info');
+            log(`EMAIL_ADDRESS: ${stats.email}`, 'info');
+            log(`PHONE_NUMBER: ${stats.phone}`, 'info');
+            log(`Sensitive Keys: ${stats.sensitive}`, 'info');
+            log(`Duplicates: ${stats.duplicates}`, 'info');
+            log(`\n--- Severity ---`, 'info');
+            log(`CRITICAL: ${stats.critical}`, stats.critical > 0 ? 'error' : 'info');
+            log(`HIGH: ${stats.high}`, stats.high > 0 ? 'warn' : 'info');
+            log(`MEDIUM: ${stats.medium}`, 'info');
+            log(`LOW: ${stats.low}`, 'info');
+
+            const piiEndpoints = [...new Set(csvData.map(r => r.endpoint))];
+            log(`\n🚨 PII Detected Endpoints: ${piiEndpoints.length}`, 'pii');
+            piiEndpoints.forEach((ep, i) => {
+                log(`${i + 1}. ${ep}`, 'warn');
+            });
+
+            updateStats();
+            finishScan();
+        }
+
+        // Render Grouped View
+        function renderGroupedView() {
+            const grouped = {};
+            csvData.forEach(row => {
+                const key = `${row.endpoint}|||${row.platform}`;
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        endpoint: row.endpoint,
+                        platform: row.platform,
+                        findings: []
+                    };
+                }
+                grouped[key].findings.push(row);
+            });
+
+            const container = document.getElementById('groupedResults');
+            container.innerHTML = '';
+
+            Object.values(grouped).forEach(group => {
+                const div = document.createElement('div');
+                div.className = 'endpoint-result';
+                div.innerHTML = `
+                    <div class="endpoint-header" onclick="this.nextElementSibling.classList.toggle('open')">
+                        <span class="endpoint-url">${group.endpoint}</span>
+                        <div class="endpoint-badges">
+                            <span class="badge badge-platform">${group.platform}</span>
+                            <span class="badge badge-pii">${group.findings.length} PII</span>
+                        </div>
+                    </div>
+                    <div class="endpoint-body">
+                        ${group.findings.map(f => `
+                            <div class="pii-item">
+                                <span class="pii-type">${f.type}</span>
+                                <span class="pii-key">${f.key}:</span>
+                                <span class="pii-value">${String(f.value).substring(0, 100)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Export Functions
+        function exportCSV() {
+            if (csvData.length === 0) {
+                log('No data to export', 'warn');
+                return;
+            }
+
+            let csv = 'endpoint,platform,type,severity,key,value,responseTime,isDuplicate\n';
+            csvData.forEach(row => {
+                csv += `"${row.endpoint}","${row.platform}","${row.type}","${row.severity || ''}","${row.key}","${String(row.value).replace(/"/g, '""')}","${row.responseTime || ''}","${row.isDuplicate || false}"\n`;
+            });
+
+            downloadFile(csv, `pii_findings_${Date.now()}.csv`, 'text/csv');
+            log('📁 Exported PII findings to CSV', 'success');
+        }
+
+        function exportJSON() {
+            const data = {
+                scanDate: new Date().toISOString(),
+                stats: stats,
+                results: csvData
+            };
+            downloadFile(JSON.stringify(data, null, 2), `pii_findings_${Date.now()}.json`, 'application/json');
+            log('📁 Exported PII findings to JSON', 'success');
+        }
+
+        function exportReport() {
+            const piiEndpoints = [...new Set(csvData.map(r => r.endpoint))];
+
+            let html = `<!DOCTYPE html><html><head><title>PII Scan Report</title>
+            <style>
+                body{font-family:Arial,sans-serif;padding:20px;background:#1a1a2e;color:#fff;}
+                h1{color:#00d4aa;}
+                table{width:100%;border-collapse:collapse;margin-top:20px;}
+                th,td{padding:10px;border:1px solid #2d3436;text-align:left;}
+                th{background:#16213e;color:#4ecdc4;}
+                .stat{display:inline-block;margin:10px;padding:15px;background:#16213e;border-radius:8px;}
+                .stat h2{margin:0;color:#4ecdc4;}
+                .pii{color:#ff7675;}
+            </style></head><body>
+            <h1>🔍 PII Leak Detection Report</h1>
+            <p>Scan Date: ${new Date().toLocaleString()}</p>
+
+            <div class="stat"><h2>${stats.total}</h2><p>Total Requests</p></div>
+            <div class="stat"><h2>${stats.success}</h2><p>Successful</p></div>
+            <div class="stat"><h2>${stats.fail}</h2><p>Failed</p></div>
+            <div class="stat"><h2>${stats.email}</h2><p>Emails</p></div>
+            <div class="stat"><h2>${stats.phone}</h2><p>Phones</p></div>
+            <div class="stat"><h2>${stats.sensitive}</h2><p>Sensitive</p></div>
+
+            <h2 class="pii">⚠️ PII Detected Endpoints (${piiEndpoints.length})</h2>
+            <ol>
+                ${piiEndpoints.map(ep => `<li>${ep}</li>`).join('')}
+            </ol>
+
+            <h2>Detailed Findings</h2>
+            <table>
+                <tr><th>Endpoint</th><th>Platform</th><th>Type</th><th>Key</th><th>Value</th></tr>
+                ${csvData.map(r => `
+                    <tr>
+                        <td>${r.endpoint}</td>
+                        <td>${r.platform}</td>
+                        <td>${r.type}</td>
+                        <td>${r.key}</td>
+                        <td>${String(r.value).substring(0, 50)}</td>
+                    </tr>
+                `).join('')}
+            </table>
+            </body></html>`;
+
+            downloadFile(html, `pii_report_${Date.now()}.html`, 'text/html');
+            log('📁 Exported PII Report', 'success');
+        }
+
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type: type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Demo Data
+        function loadDemoData() {
+
+            // Auth
+            document.getElementById('authBaseUrl').value  = 'https://uat-api.example.com/v1/auth/login';
+            document.getElementById('authPayload').value  = '{"email":"testuser@example.com","password":"TestPass123!"}';
+            document.getElementById('tokenInput').value   = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiZGVtby0xMjMiLCJlbWFpbCI6InRlc3R1c2VyQGV4YW1wbGUuY29tIiwicm9sZSI6InVzZXIifQ.demo_signature';
+
+            // Endpoints
+            document.getElementById('apiBaseUrl').value   = 'https://uat-api.example.com';
+            document.getElementById('endpoints').value    = [
+                '/v1/users/me',
+                '/v1/users/:id',
+                '/v1/profile',
+                '/v1/orders',
+                '/v1/orders/:id',
+                '/v1/payments',
+                '/v1/addresses',
+                '/v1/notifications',
+                '/v1/admin/users',
+                '/v1/admin/reports',
+            ].join('\n');
+
+            // Trigger mandatory field check so scan button unlocks
+            if (typeof onMandatoryFieldChange === 'function') onMandatoryFieldChange();
+
+        }
+
+        // Save Configuration
+        function saveConfig() {
+            const config = {
+                loginUrl: document.getElementById('loginUrl').value,
+                loginPlatform: document.getElementById('loginPlatform').value,
+                apiBaseUrl: document.getElementById('apiBaseUrl').value,
+                httpMethod: document.getElementById('httpMethod').value,
+                endpoints: document.getElementById('endpoints').value,
+                requestBody: document.getElementById('requestBody').value,
+                baseQueryParams: getTags('baseQueryParamsContainer'),
+                fieldVariations: getTags('fieldVariationsContainer'),
+                includeBaseOnly: document.getElementById('includeBaseOnly').checked,
+                includeNoParams: document.getElementById('includeNoParams').checked,
+                platforms: getSelectedPlatforms(),
+                phoneKeys: getTags('phoneKeysContainer'),
+                sensitiveKeys: getTags('sensitiveKeysContainer'),
+                emailKeys: getTags('emailKeysContainer'),
+                requestDelay: document.getElementById('requestDelay').value,
+                retryCount: document.getElementById('retryCount').value,
+                retryDelay: document.getElementById('retryDelay').value,
+                requestTimeout: document.getElementById('requestTimeout').value
+            };
+            downloadFile(JSON.stringify(config, null, 2), 'pii_config_' + Date.now() + '.json', 'application/json');
+            log('💾 Configuration saved!', 'success');
+        }
+
+        // Load Configuration
+        function loadConfig() {
+            document.getElementById('configFileInput').click();
+        }
+
+        function handleConfigLoad(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const config = JSON.parse(e.target.result);
+
+                    if (config.loginUrl) document.getElementById('loginUrl').value = config.loginUrl;
+                    if (config.loginPlatform) document.getElementById('loginPlatform').value = config.loginPlatform;
+                    if (config.apiBaseUrl) document.getElementById('apiBaseUrl').value = config.apiBaseUrl;
+                    if (config.httpMethod) document.getElementById('httpMethod').value = config.httpMethod;
+                    if (config.endpoints) document.getElementById('endpoints').value = config.endpoints;
+                    if (config.requestBody) document.getElementById('requestBody').value = config.requestBody;
+                    if (config.baseQueryParams) restoreTagContainer('baseQueryParamsContainer', config.baseQueryParams);
+                    if (config.fieldVariations) restoreTagContainer('fieldVariationsContainer', config.fieldVariations);
+                    if (config.includeBaseOnly !== undefined) document.getElementById('includeBaseOnly').checked = config.includeBaseOnly;
+                    if (config.includeNoParams !== undefined) document.getElementById('includeNoParams').checked = config.includeNoParams;
+                    if (config.requestDelay) document.getElementById('requestDelay').value = config.requestDelay;
+                    if (config.retryCount) document.getElementById('retryCount').value = config.retryCount;
+                    if (config.retryDelay) document.getElementById('retryDelay').value = config.retryDelay;
+                    if (config.requestTimeout) document.getElementById('requestTimeout').value = config.requestTimeout;
+
+                    // Set platforms
+                    if (config.platforms) {
+                        document.querySelectorAll('#platformsGrid input').forEach(cb => {
+                            cb.checked = config.platforms.includes(cb.value);
+                        });
+                    }
+
+                    updateQueryPreview();
+                    log('📂 Configuration loaded!', 'success');
+                } catch (err) {
+                    log('Error loading config: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Filter Functions
+        function applyFilters() {
+            const typeFilter = document.getElementById('filterType').value;
+            const severityFilter = document.getElementById('filterSeverity').value;
+            const platformFilter = document.getElementById('filterPlatform').value;
+            const searchFilter = document.getElementById('filterSearch').value.toLowerCase();
+            const duplicatesOnly = document.getElementById('filterDuplicates').checked;
+
+            const tbody = document.getElementById('resultsTableBody');
+            const rows = tbody.querySelectorAll('tr');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const type = row.dataset.type || '';
+                const severity = row.dataset.severity || '';
+                const platform = row.dataset.platform || '';
+                const endpoint = row.dataset.endpoint || '';
+                const value = row.dataset.value || '';
+                const isDuplicate = row.dataset.duplicate === 'true';
+
+                let show = true;
+
+                if (typeFilter && type !== typeFilter) show = false;
+                if (severityFilter && severity !== severityFilter) show = false;
+                if (platformFilter && platform !== platformFilter) show = false;
+                if (searchFilter && !endpoint.toLowerCase().includes(searchFilter) && !value.toLowerCase().includes(searchFilter)) show = false;
+                if (duplicatesOnly && !isDuplicate) show = false;
+
+                row.style.display = show ? '' : 'none';
+                if (show) visibleCount++;
+            });
+
+            document.getElementById('filteredCount').textContent = visibleCount;
+        }
+
+        // Populate platform filter
+        function populatePlatformFilter() {
+            const select = document.getElementById('filterPlatform');
+            const platforms = getSelectedPlatforms();
+            select.innerHTML = '<option value="">All Platforms</option>';
+            platforms.forEach(p => {
+                select.innerHTML += `<option value="${p}">${p}</option>`;
+            });
+        }
+
+        // Copy Functions
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                log('📋 Copied to clipboard!', 'success');
+            }).catch(err => {
+                log('Failed to copy: ' + err.message, 'error');
+            });
+        }
+
+        function copyAllResults() {
+            let text = 'Endpoint\tPlatform\tType\tSeverity\tKey\tValue\n';
+            csvData.forEach(row => {
+                text += `${row.endpoint}\t${row.platform}\t${row.type}\t${row.severity || ''}\t${row.key}\t${row.value}\n`;
+            });
+            copyToClipboard(text);
+        }
+
+        // Retry Failed Requests
+        async function retryFailedRequests() {
+            if (failedRequests.length === 0) {
+                log('No failed requests to retry', 'warn');
+                return;
+            }
+
+            log(`🔄 Retrying ${failedRequests.length} failed requests...`, 'info');
+
+            const token = document.getElementById('tokenInput').value.trim();
+            const additionalHeaders = { ...getHeaders(), ...getEndpointHeaders() };
+            const httpMethod = document.getElementById('httpMethod').value;
+            const requestBody = document.getElementById('requestBody').value.trim();
+            const phoneKeys = getTags('phoneKeysContainer');
+            const sensitiveKeys = getTags('sensitiveKeysContainer');
+            const emailKeys = getTags('emailKeysContainer');
+            const piiTypes = getActivePIITypes();
+
+            for (const req of [...failedRequests]) {
+                if (isStopped) break;
+
+                const headers = {
+                    'Authorization': token.startsWith('Bearer ') ? token : 'Bearer ' + token,
+                    'soc-platform': req.platform,
+                    'Content-Type': 'application/json',
+                    ...additionalHeaders
+                };
+
+                try {
+                    const startTime = Date.now();
+                    const fetchOptions = { method: httpMethod, headers: headers };
+                    if (['POST', 'PUT', 'PATCH'].includes(httpMethod) && requestBody) {
+                        fetchOptions.body = requestBody;
+                    }
+
+                    const { resp: response } = await smartFetch(req.url, fetchOptions);
+                    const responseTime = Date.now() - startTime;
+
+                    if (response.ok) {
+                        // Remove from failed
+                        failedRequests = failedRequests.filter(f => f.url !== req.url || f.platform !== req.platform);
+                        stats.fail--;
+                        stats.success++;
+                        stats.retried++;
+                        log(`✓ Retry success: ${req.url} (${responseTime}ms)`, 'success');
+
+                        // Process response for PII
+                        const responseText = await response.text();
+                        // ... (PII detection would go here)
+                    }
+                } catch (error) {
+                    log(`✗ Retry failed: ${req.url} - ${error.message}`, 'error');
+                }
+
+                await new Promise(r => setTimeout(r, 200));
+            }
+
+            updateStats();
+            log(`Retry complete. Remaining failed: ${failedRequests.length}`, 'info');
+        }
+
+        // Detect duplicates
+        function detectDuplicates() {
+            const valueCounts = {};
+            csvData.forEach(row => {
+                const key = `${row.type}:${row.value}`;
+                valueCounts[key] = (valueCounts[key] || 0) + 1;
+            });
+
+            let duplicateCount = 0;
+            csvData.forEach(row => {
+                const key = `${row.type}:${row.value}`;
+                row.isDuplicate = valueCounts[key] > 1;
+                if (row.isDuplicate) duplicateCount++;
+            });
+
+            stats.duplicates = Object.values(valueCounts).filter(c => c > 1).length;
+            return duplicateCount;
+        }
+
+        // Init
+        window.onload = () => {
+            log('PII Leak Detector ready.', 'info');
+            log('Configure authentication and endpoints to start scanning.', 'info');
+            updateQueryPreview();
+        };
+    </script>
+
+    <!-- ── API Status Modal ── -->
+    <div id="apiStatusModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+        <div style="background:linear-gradient(160deg,#0d1d2d,#08111b);border:1px solid rgba(255,71,87,0.4);border-radius:18px;padding:32px 36px;max-width:440px;width:90%;box-shadow:0 24px 64px rgba(0,0,0,0.6);text-align:center;">
+            <div style="font-size:48px;margin-bottom:12px;">⚠️</div>
+            <h3 style="margin:0 0 10px;font-size:20px;color:#ff4757;">Cannot Proceed with Scan</h3>
+            <p id="modalBody" style="color:#9fb0c2;font-size:14px;line-height:1.6;margin:0 0 24px;"></p>
+            <button onclick="document.getElementById('apiStatusModal').style.display='none'"
+                style="background:linear-gradient(135deg,#ff4757,#c0392b);border:none;color:#fff;border-radius:10px;padding:10px 28px;font-size:14px;font-weight:600;cursor:pointer;">
+                OK, Got it
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ── API Test & Scan Gate ─────────────────────────────────────────────
+        let apiVerified = false;
+
+        function onMandatoryFieldChange() {
+            const baseUrl   = document.getElementById('apiBaseUrl')?.value.trim() || '';
+            const endpoints = document.getElementById('endpoints')?.value.trim() || '';
+            document.getElementById('apiTestRow').style.display = (baseUrl && endpoints) ? 'flex' : 'none';
+            setApiVerified(false);
+            setApiTestResult(null);
+        }
+
+        function setApiVerified(ok) {
+            apiVerified = ok;
+            const btn = document.getElementById('btnScan');
+            if (ok) {
+                btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer'; btn.title = '';
+            } else {
+                btn.disabled = true; btn.style.opacity = '0.45'; btn.style.cursor = 'not-allowed';
+                btn.title = 'Test your API first — it must return 200 to enable scanning';
+            }
+        }
+
+        function setApiTestResult(data) {
+            const box  = document.getElementById('apiTestResult');
+            const code = document.getElementById('apiTestStatusCode');
+            const msg  = document.getElementById('apiTestMsg');
+            if (!data) { box.style.display = 'none'; return; }
+            const is200 = (data.status === 200);
+            box.style.display     = 'flex';
+            box.style.background  = is200 ? 'rgba(46,213,115,0.1)'  : 'rgba(255,71,87,0.1)';
+            box.style.borderColor = is200 ? 'rgba(46,213,115,0.45)' : 'rgba(255,71,87,0.45)';
+            code.style.color      = is200 ? '#2ed573' : '#ff4757';
+            code.textContent      = data.status || '0';
+            msg.style.color       = is200 ? '#2ed573' : '#ff9fb0';
+            msg.textContent       = data.statusText || (is200 ? 'OK — Ready to scan' : 'Did not return 200');
+        }
+
+        function httpStatusText(code) {
+            const map = {
+                200:'OK',201:'Created',204:'No Content',301:'Moved Permanently',302:'Found',
+                400:'Bad Request',401:'Unauthorized',403:'Forbidden',404:'Not Found',
+                405:'Method Not Allowed',408:'Request Timeout',422:'Unprocessable Entity',
+                429:'Too Many Requests',500:'Internal Server Error',502:'Bad Gateway',
+                503:'Service Unavailable',504:'Gateway Timeout'
+            };
+            return map[code] || 'Unknown';
+        }
+
+        async function testTargetApi() {
+            const baseUrl    = document.getElementById('apiBaseUrl')?.value.trim() || '';
+            const epRaw      = document.getElementById('endpoints')?.value.trim() || '';
+            const firstEp    = epRaw.split('\n').map(l => l.trim()).filter(Boolean)[0] || '';
+            const token      = document.getElementById('tokenInput')?.value.trim() || '';
+            const httpMethod = document.getElementById('httpMethod')?.value || 'GET';
+            if (!baseUrl || !firstEp) return;
+
+            const url     = baseUrl.replace(/\/$/, '') + firstEp;
+            const btnTest = document.getElementById('btnTestApi');
+            btnTest.disabled = true; btnTest.textContent = '⏳ Testing…';
+            setApiTestResult(null); setApiVerified(false);
+
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = token.startsWith('Bearer ') ? token : 'Bearer ' + token;
+            if (typeof getEndpointHeaders === 'function') Object.assign(headers, getEndpointHeaders());
+
+            try {
+                const { resp } = await smartFetch(url, { method: httpMethod, headers });
+                const statusText = resp.statusText || httpStatusText(resp.status);
+                setApiTestResult({ status: resp.status, statusText });
+                setApiVerified(resp.status === 200);
+                if (resp.status === 200) {
+                    log(`✅ Test API → 200 OK (${url}) — Scan enabled`, 'info');
+                } else {
+                    log(`⚠️ Test API → ${resp.status} ${statusText} (${url})`, 'warn');
+                }
+            } catch (err) {
+                setApiTestResult({ status: 0, statusText: err.message || 'Network error' });
+                log(`❌ Test API → Error: ${err.message}`, 'error');
+            }
+            btnTest.disabled = false; btnTest.textContent = '🔍 Test API';
+        }
+
+        async function preflightCheck() {
+            const baseUrl    = document.getElementById('apiBaseUrl')?.value.trim() || '';
+            const epRaw      = document.getElementById('endpoints')?.value.trim() || '';
+            const firstEp    = epRaw.split('\n').map(l => l.trim()).filter(Boolean)[0] || '';
+            const token      = document.getElementById('tokenInput')?.value.trim() || '';
+            const httpMethod = document.getElementById('httpMethod')?.value || 'GET';
+            const url        = baseUrl.replace(/\/$/, '') + firstEp;
+            const headers    = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = token.startsWith('Bearer ') ? token : 'Bearer ' + token;
+            if (typeof getEndpointHeaders === 'function') Object.assign(headers, getEndpointHeaders());
+            try {
+                const { resp } = await smartFetch(url, { method: httpMethod, headers });
+                return { ok: resp.status === 200, status: resp.status, statusText: resp.statusText || httpStatusText(resp.status) };
+            } catch (err) {
+                return { ok: false, status: 0, statusText: err.message || 'Network error' };
+            }
+        }
+
+        function showApiStatusModal(status, statusText) {
+            document.getElementById('modalBody').innerHTML =
+                `Your API is returning <strong style="color:#ff4757;">HTTP ${status} — ${statusText}</strong>.<br><br>` +
+                `The scan requires a <strong style="color:#2ed573;">200 OK</strong> response to proceed. ` +
+                `Please check your token, base URL, or endpoint and try again.`;
+            document.getElementById('apiStatusModal').style.display = 'flex';
+        }
+
+        // ==================== OLLAMA AI ASSISTANT ====================
+        const OLLAMA_BASE = 'http://localhost:11434';
+        let aiConversation = [];
+        let aiStreaming    = false;
+
+        const AI_SYSTEM_PII = `You are an AI assistant embedded inside "Dhurandhar PII Leak Detector".
+Your job: help the user scan API endpoints for PII (Personally Identifiable Information) leaks.
+
+When you want to execute a tool action, output it like this (one per line):
+<action>{"action":"ACTION_NAME","key":"value"}</action>
+
+Available actions:
+- fill_auth      : {"action":"fill_auth","url":"http://.../login","method":"POST","payload":{"email":"...","password":"..."}}
+- get_token      : {"action":"get_token"}
+- set_base_url   : {"action":"set_base_url","url":"http://localhost:3001"}
+- set_endpoints  : {"action":"set_endpoints","endpoints":["/v1/users","/v1/orders/:id"]}
+- start_scan     : {"action":"start_scan"}
+- stop_scan      : {"action":"stop_scan"}
+- read_results   : {"action":"read_results"}
+- export_csv     : {"action":"export_csv"}
+- export_report  : {"action":"export_report"}
+
+Rules:
+- Always explain what you're doing in plain language first.
+- For a full scan flow: fill_auth → get_token → set_base_url → set_endpoints → start_scan.
+- When asked to explain results, call read_results first.
+- Be concise.`;
+
+        async function checkOllama() {
+            const statusEl = document.getElementById('ollamaStatus');
+            const modelSel = document.getElementById('aiModelSelect');
+            statusEl.textContent = '⟳ Checking...';
+            statusEl.style.color = '#ffa502';
+            try {
+                const res = await fetch(`${OLLAMA_BASE}/api/tags`, { signal: AbortSignal.timeout(4000) });
+                const data = await res.json();
+                const models = (data.models || []).map(m => m.name);
+                if (!models.length) {
+                    statusEl.textContent = '⚠ No models';
+                    statusEl.style.color = '#ffa502';
+                    modelSel.innerHTML = '<option>Run: ollama pull llama3.2</option>';
+                    return;
+                }
+                statusEl.textContent = '● Online';
+                statusEl.style.color = '#2ed573';
+                modelSel.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join('');
+            } catch(e) {
+                statusEl.textContent = '● Offline';
+                statusEl.style.color = '#ff4757';
+                modelSel.innerHTML = '<option value="">Start Ollama first</option>';
+            }
+        }
+
+        function toggleAIPanel() {
+            const panel = document.getElementById('aiPanel');
+            const btn   = document.getElementById('aiToggleBtn');
+            const isOpen = panel.classList.contains('open');
+            panel.classList.toggle('open', !isOpen);
+            btn.style.display = isOpen ? 'flex' : 'none';
+            if (!isOpen) checkOllama();
+        }
+
+        function aiAddMsg(role, html, extra = '') {
+            const box = document.getElementById('aiMessages');
+            const div = document.createElement('div');
+            div.className = `ai-msg ai-msg-${role}${extra ? ' ' + extra : ''}`;
+            div.innerHTML = html;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            return div;
+        }
+
+        function aiGetContextPII() {
+            const base  = document.getElementById('baseApiUrl')?.value || '(not set)';
+            const token = document.getElementById('tokenInput')?.value.trim();
+            const eps   = (document.getElementById('endpoints')?.value || '').split('\n').filter(Boolean).length;
+            return `Tool state — Base URL: ${base} | Token: ${token ? 'present' : 'missing'} | Endpoints: ${eps}`;
+        }
+
+        async function sendAIMessage() {
+            if (aiStreaming) return;
+            const input = document.getElementById('aiInput');
+            const model = document.getElementById('aiModelSelect').value;
+            const msg   = input.value.trim();
+            if (!msg || !model || model.includes('ollama') || model.includes('Start')) {
+                if (!msg) return;
+                aiAddMsg('system', '⚠ Connect Ollama first — click 🔄');
+                return;
+            }
+            input.value = '';
+            input.style.height = 'auto';
+
+            const safeMsg = msg.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            aiAddMsg('user', safeMsg.replace(/\n/g,'<br>'));
+            aiConversation.push({ role:'user', content: msg + '\n\n[' + aiGetContextPII() + ']' });
+
+            aiStreaming = true;
+            document.getElementById('aiSendBtn').disabled = true;
+            const aDiv = aiAddMsg('assistant', '<span style="color:#888">⟳ Thinking...</span>');
+
+            try {
+                const res = await fetch(`${OLLAMA_BASE}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type':'application/json' },
+                    body: JSON.stringify({
+                        model,
+                        messages: [{ role:'system', content: AI_SYSTEM_PII }, ...aiConversation],
+                        stream: true
+                    })
+                });
+                if (!res.ok) throw new Error(`Ollama HTTP ${res.status}`);
+
+                const reader = res.body.getReader();
+                const dec    = new TextDecoder();
+                let full = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    for (const line of dec.decode(value).split('\n')) {
+                        if (!line.trim()) continue;
+                        try {
+                            const j = JSON.parse(line);
+                            if (j.message?.content) {
+                                full += j.message.content;
+                                const display = full.replace(/<action>[\s\S]*?<\/action>/g, '').trim();
+                                aDiv.innerHTML = display.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>') || '<span style="color:#888">⟳</span>';
+                                document.getElementById('aiMessages').scrollTop = 9999;
+                            }
+                        } catch(e) {}
+                    }
+                }
+
+                aiConversation.push({ role:'assistant', content: full });
+                for (const m of full.matchAll(/<action>([\s\S]*?)<\/action>/g)) {
+                    try { await aiExecAction(JSON.parse(m[1])); }
+                    catch(e) { aiAddMsg('system', '⚠ Action error: ' + e.message, 'err'); }
+                }
+            } catch(e) {
+                aDiv.innerHTML = '<span style="color:#ff4757">✗ ' + e.message + '</span>';
+            } finally {
+                aiStreaming = false;
+                document.getElementById('aiSendBtn').disabled = false;
+            }
+        }
+
+        async function aiExecAction(a) {
+            const msgDiv = aiAddMsg('system', `⟳ ${a.action}…`);
+            try {
+                let result = '';
+                switch(a.action) {
+                    case 'fill_auth':
+                        if (a.url)     document.getElementById('authBaseUrl')?.setAttribute('value', a.url) || (document.getElementById('authBaseUrl') && (document.getElementById('authBaseUrl').value = a.url));
+                        if (a.method)  document.getElementById('authMethod')  && (document.getElementById('authMethod').value  = a.method);
+                        if (a.payload) document.getElementById('authPayload') && (document.getElementById('authPayload').value = typeof a.payload === 'object' ? JSON.stringify(a.payload, null, 2) : a.payload);
+                        result = '✓ Auth config filled';
+                        break;
+                    case 'get_token':
+                        await doLogin();
+                        result = '✓ Token fetch triggered';
+                        break;
+                    case 'set_base_url':
+                        if (a.url) { const el = document.getElementById('baseApiUrl'); if (el) el.value = a.url; }
+                        result = `✓ Base URL set → ${a.url}`;
+                        break;
+                    case 'set_endpoints':
+                        if (a.endpoints) {
+                            const el = document.getElementById('endpoints');
+                            if (el) el.value = Array.isArray(a.endpoints) ? a.endpoints.join('\n') : a.endpoints;
+                            result = `✓ ${Array.isArray(a.endpoints) ? a.endpoints.length : '?'} endpoints set`;
+                        }
+                        break;
+                    case 'start_scan':
+                        startScan();
+                        result = '✓ PII scan started';
+                        break;
+                    case 'stop_scan':
+                        stopScan();
+                        result = '✓ Scan stopped';
+                        break;
+                    case 'export_csv':
+                        exportCSV();
+                        result = '✓ Exporting CSV';
+                        break;
+                    case 'export_report':
+                        exportReport();
+                        result = '✓ Exporting report';
+                        break;
+                    case 'read_results': {
+                        const rows = document.querySelectorAll('#resultsBody tr');
+                        const leaked = [...rows].filter(r => r.querySelector('.tag-fail')).length;
+                        const summary = `Total rows: ${rows.length}, PII leaks found: ${leaked}`;
+                        aiConversation.push({ role:'user', content: '[Results: ' + summary + ']' });
+                        result = `✓ ${summary}`;
+                        break;
+                    }
+                    default:
+                        result = `⚠ Unknown: ${a.action}`;
+                }
+                msgDiv.innerHTML = result;
+                msgDiv.className += ' done';
+            } catch(e) {
+                msgDiv.innerHTML = `✗ ${a.action} failed: ${e.message}`;
+                msgDiv.className += ' err';
+            }
+        }
+
+        function aiSetQuick(text) {
+            const inp = document.getElementById('aiInput');
+            inp.value = text; inp.focus();
+            inp.style.height = 'auto';
+            inp.style.height = inp.scrollHeight + 'px';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const inp = document.getElementById('aiInput');
+            if (inp) {
+                inp.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAIMessage(); }
+                });
+                inp.addEventListener('input', () => { inp.style.height='auto'; inp.style.height=inp.scrollHeight+'px'; });
+            }
+        });
+
+// ── PERSISTENT CONFIG SYSTEM — PII Leak Detector ─────────────────────────────
+(function() {
+    const STORE_KEY = 'dhurandhar_pii_configs';
+    let _loadedName = '';
+
+    function getStore() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; }
+    }
+    function setStore(data) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch(e) { piiSetStatus('Storage error: ' + e.message, '#ff4757'); }
+    }
+    function gv(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+    function gvb(id) { const el = document.getElementById(id); return el ? el.checked : false; }
+    function sv(id, val) { const el = document.getElementById(id); if (el && val != null) el.value = val; }
+    function svb(id, val) { const el = document.getElementById(id); if (el && val != null) el.checked = val; }
+
+    // Capture all API headers from container rows
+    function captureHeaders() {
+        const rows = document.querySelectorAll('#apiHeadersContainer .api-header-row');
+        const result = [];
+        rows.forEach(row => {
+            const k = row.querySelector('.api-hdr-key');
+            const v = row.querySelector('.api-hdr-val');
+            if (k && v && k.value.trim()) result.push({ key: k.value, val: v.value });
+        });
+        return result;
+    }
+
+    function restoreHeaders(headers) {
+        if (!headers || !Array.isArray(headers)) return;
+        const container = document.getElementById('apiHeadersContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        headers.forEach(h => {
+            const row = document.createElement('div');
+            row.className = 'api-header-row';
+            row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;';
+            row.innerHTML = `<input type="text" class="api-hdr-key" placeholder="Key" value="${h.key||''}" style="padding:8px;font-size:12px;">
+                <input type="text" class="api-hdr-val" placeholder="Value" value="${h.val||''}" style="padding:8px;font-size:12px;">
+                <button type="button" onclick="apiRemoveHeaderRow(this)" title="Remove" style="background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.35);color:#ff4757;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:14px;line-height:1;">×</button>`;
+            container.appendChild(row);
+        });
+    }
+
+    window.piiCaptureConfig = function() {
+        return {
+            authBaseUrl:    gv('authBaseUrl'),
+            authMethod:     gv('authMethod'),
+            authPayload:    gv('authPayload'),
+            tokenInput:     gv('tokenInput'),
+            apiBaseUrl:     gv('apiBaseUrl'),
+            endpoints:      gv('endpoints'),
+            httpMethod:     gv('httpMethod'),
+            requestBody:    gv('requestBody'),
+            requestDelay:   gv('requestDelay'),
+            retryCount:     gv('retryCount'),
+            retryDelay:     gv('retryDelay'),
+            requestTimeout: gv('requestTimeout'),
+            includeBaseOnly: gvb('includeBaseOnly'),
+            includeNoParams: gvb('includeNoParams'),
+            apiHeaders:     captureHeaders(),
+            savedAt:        new Date().toISOString()
+        };
+    };
+
+    window.piiRestoreConfig = function(data) {
+        sv('authBaseUrl',    data.authBaseUrl);
+        sv('authMethod',     data.authMethod);
+        sv('authPayload',    data.authPayload);
+        sv('tokenInput',     data.tokenInput);
+        sv('apiBaseUrl',     data.apiBaseUrl);
+        sv('endpoints',      data.endpoints);
+        sv('httpMethod',     data.httpMethod);
+        sv('requestBody',    data.requestBody);
+        sv('requestDelay',   data.requestDelay);
+        sv('retryCount',     data.retryCount);
+        sv('retryDelay',     data.retryDelay);
+        sv('requestTimeout', data.requestTimeout);
+        svb('includeBaseOnly', data.includeBaseOnly);
+        svb('includeNoParams', data.includeNoParams);
+        restoreHeaders(data.apiHeaders);
+        if (typeof onMandatoryFieldChange === 'function') onMandatoryFieldChange();
+        if (typeof onAuthMethodChange === 'function') { const el = document.getElementById('authMethod'); if (el) { el.dispatchEvent(new Event('change')); } }
+    };
+
+    window.piiRefreshDropdown = function() {
+        const store = getStore();
+        const sel = document.getElementById('piiConfigSelect');
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">— Select saved config —</option>';
+        Object.keys(store).sort().forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            const d = store[name].savedAt ? new Date(store[name].savedAt) : null;
+            opt.textContent = name + (d ? '  (' + d.toLocaleDateString() + ')' : '');
+            opt.dataset.name = name;
+            sel.appendChild(opt);
+        });
+        if (prev && store[prev]) sel.value = prev;
+        piiUpdateButtons();
+    };
+
+    window.piiUpdateButtons = function() {
+        const sel = document.getElementById('piiConfigSelect');
+        const has = sel && sel.value;
+        const btnLoad = document.getElementById('piiBtnLoad');
+        const btnDel  = document.getElementById('piiBtnDelete');
+        if (btnLoad) { btnLoad.disabled = !has; btnLoad.style.opacity = has ? '1' : '0.5'; btnLoad.style.cursor = has ? 'pointer' : 'not-allowed'; }
+        if (btnDel)  { btnDel.disabled = !has;  btnDel.style.opacity  = has ? '1' : '0.5'; btnDel.style.cursor  = has ? 'pointer' : 'not-allowed'; }
+    };
+
+    window.piiSetStatus = function(msg, color, autofade) {
+        const el = document.getElementById('piiConfigStatus');
+        if (!el) return;
+        el.style.opacity = '1';
+        el.textContent = msg;
+        el.style.color = color || '#888';
+        if (autofade !== false) setTimeout(() => { el.style.opacity = '0'; }, 4000);
+    };
+
+    window.piiOnSelectChange = function() {
+        piiUpdateButtons();
+        const sel = document.getElementById('piiConfigSelect');
+        const nameInput = document.getElementById('piiConfigName');
+        if (sel && sel.value && nameInput) nameInput.value = sel.options[sel.selectedIndex].dataset.name || sel.value;
+    };
+
+    window.piiOnNameInput = function() {
+        const nameInput = document.getElementById('piiConfigName');
+        const sel = document.getElementById('piiConfigSelect');
+        if (!nameInput || !sel) return;
+        if (sel.value && nameInput.value !== (sel.options[sel.selectedIndex].dataset.name || sel.value)) {
+            sel.value = '';
+            piiUpdateButtons();
+        }
+    };
+
+    window.piiLoadSelected = function() {
+        const sel = document.getElementById('piiConfigSelect');
+        if (!sel || !sel.value) return;
+        const rawName = sel.options[sel.selectedIndex].dataset.name || sel.value;
+        const store = getStore();
+        const data = store[rawName];
+        if (!data) { piiSetStatus('Config not found.', '#ff4757'); return; }
+        piiRestoreConfig(data);
+        _loadedName = rawName;
+        const nameInput = document.getElementById('piiConfigName');
+        if (nameInput) nameInput.value = rawName;
+        const badge = document.getElementById('piiDirtyBadge');
+        if (badge) badge.style.display = 'none';
+        piiSetStatus('✓ Loaded: ' + rawName, '#00d4aa');
+        if (typeof log === 'function') log('Config loaded: ' + rawName, 'success');
+    };
+
+    window.piiSaveConfig = function() {
+        const nameInput = document.getElementById('piiConfigName');
+        const name = nameInput ? nameInput.value.trim() : '';
+        if (!name) {
+            piiSetStatus('Enter a config name first.', '#ffa502', false);
+            if (nameInput) nameInput.focus();
+            return;
+        }
+        if (name.length > 80) { piiSetStatus('Name too long (max 80 chars).', '#ff4757', false); return; }
+
+        const store = getStore();
+        const isNew = !store[name];
+        store[name] = piiCaptureConfig();
+        setStore(store);
+
+        _loadedName = name;
+        const badge = document.getElementById('piiDirtyBadge');
+        if (badge) badge.style.display = 'none';
+        piiRefreshDropdown();
+        const sel = document.getElementById('piiConfigSelect');
+        if (sel) {
+            for (let i = 0; i < sel.options.length; i++) {
+                if ((sel.options[i].dataset.name || sel.options[i].value) === name) { sel.selectedIndex = i; break; }
+            }
+        }
+        piiUpdateButtons();
+        const statusEl = document.getElementById('piiConfigStatus');
+        if (statusEl) statusEl.style.opacity = '1';
+        piiSetStatus((isNew ? '✓ Saved: ' : '✓ Updated: ') + name, '#00d4aa');
+        if (typeof log === 'function') log((isNew ? 'Config saved: ' : 'Config updated: ') + name, 'success');
+    };
+
+    window.piiDeleteSelected = function() {
+        const sel = document.getElementById('piiConfigSelect');
+        if (!sel || !sel.value) return;
+        const rawName = sel.options[sel.selectedIndex].dataset.name || sel.value;
+        const store = getStore();
+        delete store[rawName];
+        setStore(store);
+        if (_loadedName === rawName) { _loadedName = ''; }
+        const nameInput = document.getElementById('piiConfigName');
+        if (nameInput && nameInput.value === rawName) nameInput.value = '';
+        const badge = document.getElementById('piiDirtyBadge');
+        if (badge) badge.style.display = 'none';
+        piiRefreshDropdown();
+        piiSetStatus('Deleted: ' + rawName, '#ff6b6b');
+    };
+
+    function markPiiDirty() {
+        if (!_loadedName) return;
+        const badge = document.getElementById('piiDirtyBadge');
+        if (badge) badge.style.display = 'inline';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        piiRefreshDropdown();
+        ['authBaseUrl','authMethod','authPayload','tokenInput','apiBaseUrl',
+         'endpoints','httpMethod','requestBody','requestDelay','retryCount',
+         'retryDelay','requestTimeout','includeBaseOnly','includeNoParams']
+        .forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const ev = (el.tagName === 'SELECT' || el.type === 'checkbox') ? 'change' : 'input';
+            el.addEventListener(ev, markPiiDirty);
+        });
+    });
+})();
+    </script>
+
+    <!-- AI Toggle Button -->
+    <button id="aiToggleBtn" onclick="toggleAIPanel()" title="AI Assistant">🤖</button>
+
+    <!-- AI Panel -->
+    <div id="aiPanel">
+        <div class="ai-header">
+            <div class="ai-header-title">🤖 AI Assistant <span style="font-size:10px;color:#888;font-weight:normal;">(Ollama)</span></div>
+            <button class="ai-close-btn" onclick="toggleAIPanel()">×</button>
+        </div>
+        <div class="ai-conn">
+            <span class="ai-status" id="ollamaStatus" style="color:#888;">⚫ Not checked</span>
+            <select id="aiModelSelect" style="flex:1;min-width:0;padding:5px 8px;font-size:11px;background:#12122a;border:1px solid #2d3436;border-radius:6px;color:#fff;">
+                <option>Click 🔄 to load models</option>
+            </select>
+            <button class="ai-refresh" onclick="checkOllama()">🔄</button>
+        </div>
+        <div class="ai-quick">
+            <button class="ai-quick-btn" onclick="aiSetQuick('Do a full PII scan: fill auth, get token, set base URL and endpoints, then start scan')">🚀 Full Scan</button>
+            <button class="ai-quick-btn" onclick="aiSetQuick('Read scan results and explain what PII fields were leaked and from which endpoints')">💡 Explain Results</button>
+            <button class="ai-quick-btn" onclick="aiSetQuick('Export current PII scan results as CSV')">📄 Export CSV</button>
+            <button class="ai-quick-btn" onclick="aiSetQuick('What is the current scan state? What should I do next?')">📋 Status</button>
+        </div>
+        <div id="aiMessages" class="ai-messages">
+            <div class="ai-msg ai-msg-assistant">
+                👋 Hi! I'm your AI assistant powered by Ollama (local &amp; private).<br><br>
+                I can control the PII Detector for you — just tell me what to scan.<br><br>
+                <strong>Examples:</strong><br>
+                • "Scan localhost:3001 for PII leaks"<br>
+                • "Fill auth with /auth/login using email+password"<br>
+                • "Explain what PII was found"<br>
+                • "Export results to CSV"<br><br>
+                Click 🔄 to connect Ollama.
+            </div>
+        </div>
+        <div class="ai-input-row">
+            <textarea id="aiInput" placeholder="Tell me what to do… (Enter to send)" rows="1"></textarea>
+            <button id="aiSendBtn" onclick="sendAIMessage()">↑</button>
+        </div>
+    </div>
+</body>
+</html>

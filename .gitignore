@@ -1,0 +1,56 @@
+# Dhurandhar source-only repository defaults
+# Keeps source/config tracked while excluding generated output,
+# local reports, dependencies, and local learning/state snapshots.
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Environment / secrets
+.env
+.env.*
+*.pem
+*.key
+*.crt
+
+# Logs / temp / caches
+*.log
+logs/
+tmp/
+temp/
+.cache/
+coverage/
+
+# Archives / databases / bulky local artifacts
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+
+# Node dependencies
+node_modules/
+
+# Desktop app generated output
+desktop-app/dist/
+desktop-app/src-tauri/target/
+desktop-app/src-tauri/gen/
+desktop-app/src-tauri/resources/dhurandhar-backend/
+
+# Local reports and verification artifacts
+reports/
+
+# Local backend learning snapshots inside source tree
+edit-files/dhurandhar-backend/tools/security-tool/engine/learning/memory.json
+edit-files/dhurandhar-backend/tools/security-tool/engine/core/learning/learning_context.json
+edit-files/dhurandhar-backend/tools/security-tool/knowledge-store/*.json
+
+# Optional local runtime leftovers
+edit-files/dhurandhar-backend/tools/security-tool/engine/learning/*.tmp
+

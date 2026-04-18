@@ -1,0 +1,12 @@
+{
+  "name": "dhurandhar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dhurandhar — desktop workspace for Rate Limiting, PII Leak Detection, and API Security Testing",
+  "scripts": {
+    "prep-assets": "node scripts/prep-assets.js",
+    "dev": "bash scripts/dev.sh",
+    "tauri:dev": "npm run prep-assets && cargo tauri dev",
+    "tauri:build": "npm run prep-assets && cargo tauri build"
+  }
+}

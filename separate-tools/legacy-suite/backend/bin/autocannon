@@ -1,0 +1,4 @@
+#!/bin/bash
+# Bundled autocannon — uses the node binary co-located in this bin/ folder
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec "$SCRIPT_DIR/node" "$SCRIPT_DIR/../node_modules/.bin/autocannon" "$@"

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dhurandhar Recon Panel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0a0a1a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',monospace;font-size:12px;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── Header ── */
+.header{background:linear-gradient(90deg,#0f172a,#1e293b);border-bottom:2px solid #00d4aa;padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.header-logo{color:#00d4aa;font-size:14px;font-weight:bold;letter-spacing:1px;}
+.header-sub{color:#636e72;font-size:10px;}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:#ff4757;animation:pulse 1.2s infinite;flex-shrink:0;}
+.rec-dot.paused{background:#636e72;animation:none;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.header-actions{margin-left:auto;display:flex;gap:6px;}
+
+/* ── Buttons ── */
+.btn{padding:5px 12px;border:none;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;}
+.btn:hover{transform:translateY(-1px);}
+.btn-teal{background:#00d4aa;color:#000;}
+.btn-teal:hover{background:#00f0c0;}
+.btn-red{background:#c0392b;color:#fff;}
+.btn-red:hover{background:#e74c3c;}
+.btn-ghost{background:transparent;color:#888;border:1px solid #2d3748;}
+.btn-ghost:hover{color:#e2e8f0;border-color:#555;}
+.btn-orange{background:#e67e22;color:#fff;}
+.btn-orange:hover{background:#f39c12;}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+
+/* ── Main layout ── */
+.main{display:flex;flex:1;overflow:hidden;}
+
+/* ── Sidebar ── */
+.sidebar{width:200px;background:#0d1117;border-right:1px solid #1e3a5f;display:flex;flex-direction:column;flex-shrink:0;}
+.sidebar-section{padding:10px 12px;border-bottom:1px solid #1e3a5f;}
+.sidebar-title{font-size:9px;color:#636e72;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;}
+.stat-label{color:#888;font-size:11px;}
+.stat-val{color:#00d4aa;font-weight:bold;font-size:12px;}
+.host-list{padding:8px 0;}
+.host-item{padding:5px 12px;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:11px;color:#888;transition:all .1s;}
+.host-item:hover{background:#111827;color:#e2e8f0;}
+.host-item.active{background:#0f2a3f;color:#00d4aa;border-left:2px solid #00d4aa;}
+.host-dot{width:6px;height:6px;border-radius:50%;background:#00d4aa;flex-shrink:0;}
+.host-count{margin-left:auto;background:#1e3a5f;color:#74b9ff;padding:1px 6px;border-radius:8px;font-size:9px;}
+
+/* ── Content area ── */
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── Toolbar ── */
+.toolbar{background:#111827;border-bottom:1px solid #1e3a5f;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.search-input{flex:1;background:#0a0a1a;border:1px solid #2d3748;border-radius:5px;padding:5px 10px;color:#e2e8f0;font-size:11px;outline:none;}
+.search-input:focus{border-color:#00d4aa;}
+.search-input::placeholder{color:#444;}
+select{background:#0a0a1a;border:1px solid #2d3748;border-radius:5px;padding:5px 8px;color:#e2e8f0;font-size:11px;outline:none;cursor:pointer;}
+select:focus{border-color:#00d4aa;}
+
+/* ── Table ── */
+.table-wrap{flex:1;overflow-y:auto;overflow-x:hidden;}
+.req-table{width:100%;border-collapse:collapse;}
+.req-table th{background:#0d1117;padding:7px 10px;text-align:left;font-size:10px;color:#74b9ff;font-weight:600;border-bottom:1px solid #1e3a5f;position:sticky;top:0;z-index:10;white-space:nowrap;}
+.req-table td{padding:5px 10px;border-bottom:1px solid #0f1629;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.req-row{cursor:pointer;transition:background .1s;}
+.req-row:hover{background:#111827;}
+.req-row.selected{background:#0f2a3f;border-left:2px solid #00d4aa;}
+.method-badge{padding:2px 7px;border-radius:4px;font-size:10px;font-weight:bold;font-family:monospace;}
+.status-badge{padding:2px 6px;border-radius:4px;font-size:10px;font-weight:bold;}
+.empty-state{text-align:center;padding:60px 20px;color:#444;}
+.empty-state .icon{font-size:40px;margin-bottom:12px;}
+.empty-state p{font-size:12px;line-height:1.8;}
+
+/* ── Detail panel ── */
+.detail-panel{height:280px;background:#0d1117;border-top:2px solid #1e3a5f;flex-shrink:0;display:flex;flex-direction:column;overflow:hidden;}
+.detail-panel.hidden{display:none;}
+.detail-tabs{display:flex;background:#111827;border-bottom:1px solid #1e3a5f;flex-shrink:0;}
+.detail-tab{padding:7px 14px;cursor:pointer;color:#888;font-size:11px;border-bottom:2px solid transparent;transition:all .15s;}
+.detail-tab.active{color:#00d4aa;border-bottom-color:#00d4aa;}
+.detail-tab:hover:not(.active){color:#e2e8f0;}
+.detail-close{margin-left:auto;padding:7px 12px;cursor:pointer;color:#636e72;font-size:12px;}
+.detail-close:hover{color:#ff4757;}
+.detail-content{flex:1;overflow-y:auto;padding:10px 14px;}
+.detail-pane{display:none;}
+.detail-pane.active{display:block;}
+pre.code-block{background:#000;border:1px solid #1e3a5f;border-radius:4px;padding:10px;font-size:11px;white-space:pre-wrap;word-break:break-all;color:#a8ff78;max-height:180px;overflow-y:auto;line-height:1.5;}
+pre.code-block.response{color:#e2e8f0;}
+pre.code-block.headers{color:#74b9ff;}
+.meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.meta-tag{background:#1a2332;padding:3px 8px;border-radius:4px;font-size:10px;color:#888;}
+.meta-tag strong{color:#e2e8f0;}
+.url-display{background:#000;border:1px solid #1e3a5f;border-radius:4px;padding:8px 10px;font-family:monospace;font-size:11px;color:#00d4aa;word-break:break-all;margin-bottom:10px;}
+
+/* ── Bottom bar ── */
+.bottom-bar{background:#0d1117;border-top:1px solid #1e3a5f;padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.bottom-info{color:#636e72;font-size:10px;flex:1;}
+.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle;}
+.status-dot.ok{background:#2ed573;}
+.status-dot.err{background:#ff4757;}
+
+/* ── Flow view ── */
+.flow-container{padding:12px;}
+.flow-card{background:#111827;border:1px solid #1e3a5f;border-radius:8px;margin-bottom:10px;overflow:hidden;}
+.flow-header{padding:8px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;border-bottom:1px solid #1e3a5f;}
+.flow-id{background:#a29bfe;color:#000;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:bold;}
+.flow-meta{color:#888;font-size:10px;}
+.flow-steps{padding:8px 12px;}
+.flow-step{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11px;border-bottom:1px solid #0f1629;}
+.flow-step:last-child{border-bottom:none;}
+.flow-step-num{color:#636e72;min-width:24px;font-size:10px;}
+.flow-step-url{color:#e2e8f0;font-family:monospace;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.flow-step-status{font-size:10px;min-width:36px;text-align:right;}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:#0a0a1a;}
+::-webkit-scrollbar-thumb{background:#2d3748;border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:#4a5568;}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:20px;right:20px;background:#0f2a1f;border:1px solid #00d4aa;color:#e2e8f0;padding:10px 16px;border-radius:8px;font-size:12px;z-index:9999;display:none;max-width:320px;}
+#toast.error{background:#2a0f0f;border-color:#ff4757;}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="rec-dot" id="recDot"></div>
+    <div>
+        <div class="header-logo">🛡️ DHURANDHAR RECON</div>
+        <div class="header-sub">Browser Traffic Capture → Security Scan</div>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-ghost" id="btnToggleRec">⏸ Pause</button>
+        <button class="btn btn-ghost" id="btnClear">🗑 Clear</button>
+        <button class="btn btn-ghost" id="btnExport">↓ Export JSON</button>
+        <button class="btn btn-orange" id="btnSend">🚀 Prepare to Scan</button>
+    </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">Stats</div>
+            <div class="stat-row"><span class="stat-label">Requests</span><span class="stat-val" id="statTotal">0</span></div>
+            <div class="stat-row"><span class="stat-label">Hosts</span><span class="stat-val" id="statHosts">0</span></div>
+            <div class="stat-row"><span class="stat-label">Flows</span><span class="stat-val" id="statFlows">0</span></div>
+            <div class="stat-row"><span class="stat-label">Errors</span><span class="stat-val" id="statErrors" style="color:#ff4757;">0</span></div>
+        </div>
+        <div class="sidebar-section" style="flex:1;overflow-y:auto;padding:0;">
+            <div style="padding:8px 12px 4px;font-size:9px;color:#636e72;text-transform:uppercase;letter-spacing:1px;">Hosts</div>
+            <div id="hostList" class="host-list">
+                <div class="host-item active" data-host="all">
+                    <div class="host-dot"></div>
+                    <span>All</span>
+                    <span class="host-count" id="hostCountAll">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <input type="text" class="search-input" id="searchInput" placeholder="Filter by URL, method, status...">
+            <select id="methodFilter">
+                <option value="ALL">All Methods</option>
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="PATCH">PATCH</option>
+                <option value="DELETE">DELETE</option>
+            </select>
+            <select id="statusFilter">
+                <option value="ALL">All Status</option>
+                <option value="2xx">2xx Success</option>
+                <option value="3xx">3xx Redirect</option>
+                <option value="4xx">4xx Client Error</option>
+                <option value="5xx">5xx Server Error</option>
+            </select>
+            <select id="viewMode">
+                <option value="requests">Request Log</option>
+                <option value="flows">Flow View</option>
+                <option value="endpoints">Endpoints</option>
+            </select>
+            <span style="color:#636e72;font-size:10px;" id="filteredCount"></span>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap" id="tableWrap">
+            <div class="empty-state" id="emptyState">
+                <div class="icon">📡</div>
+                <p><strong style="color:#00d4aa;">DevTools Panel is Active</strong><br><br>
+                Browse any website while this panel is open.<br>
+                All API calls will be captured automatically.<br><br>
+                <span style="color:#636e72;">Try: visiting a website, logging in,<br>adding items to cart, making payments...</span></p>
+            </div>
+            <table class="req-table" id="reqTable" style="display:none;">
+                <thead>
+                    <tr>
+                        <th style="width:36px;">#</th>
+                        <th style="width:60px;">Method</th>
+                        <th>Endpoint</th>
+                        <th style="width:55px;">Status</th>
+                        <th style="width:55px;">Time(ms)</th>
+                        <th style="width:70px;">Size</th>
+                    </tr>
+                </thead>
+                <tbody id="reqBody"></tbody>
+            </table>
+            <div id="flowView" style="display:none;"></div>
+            <div id="endpointView" style="display:none;"></div>
+        </div>
+
+        <!-- Detail Panel -->
+        <div class="detail-panel hidden" id="detailPanel">
+            <div class="detail-tabs">
+                <div class="detail-tab active" data-pane="overview">Overview</div>
+                <div class="detail-tab" data-pane="reqbody">Request Body</div>
+                <div class="detail-tab" data-pane="resbody">Response Body</div>
+                <div class="detail-tab" data-pane="headers">Headers</div>
+                <div class="detail-close" id="detailClose">✕ Close</div>
+            </div>
+            <div class="detail-content">
+                <div class="detail-pane active" id="pane-overview"></div>
+                <div class="detail-pane" id="pane-reqbody"></div>
+                <div class="detail-pane" id="pane-resbody"></div>
+                <div class="detail-pane" id="pane-headers"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Bottom bar -->
+<div class="bottom-bar">
+    <span class="bottom-info" id="bottomInfo">Waiting for traffic...</span>
+    <span id="dhurandharStatus" style="font-size:10px;color:#636e72;">Dhurandhar: <span id="connStatus">checking...</span></span>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="panel.js"></script>
+</body>
+</html>

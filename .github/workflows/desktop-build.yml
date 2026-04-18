@@ -1,0 +1,79 @@
+name: desktop-build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/desktop-build.yml"
+      - "desktop-app/**"
+      - "edit-files/**"
+
+jobs:
+  build-desktop:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            os: macos-latest
+            tauri_args: --target aarch64-apple-darwin
+            required_node: edit-files/dhurandhar-backend/bin/node
+          - name: windows-x64
+            os: windows-latest
+            tauri_args: ""
+            required_node: edit-files/dhurandhar-backend/bin/node.exe
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop-app/package-lock.json
+
+      - name: Install Rust toolchain (macOS ARM64)
+        if: matrix.os == 'macos-latest'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Install Rust toolchain (Windows x64)
+        if: matrix.os == 'windows-latest'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ./desktop-app/src-tauri -> target
+
+      - name: Install desktop-app dependencies
+        working-directory: desktop-app
+        run: npm ci
+
+      - name: Verify bundled Node runtime
+        shell: bash
+        run: |
+          if [ ! -f "${{ matrix.required_node }}" ]; then
+            echo "Missing bundled Node runtime: ${{ matrix.required_node }}"
+            echo "Add the required runtime binary before building this platform."
+            exit 1
+          fi
+
+      - name: Build Tauri desktop app
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: ./desktop-app
+          args: ${{ matrix.tauri_args }}
+          uploadWorkflowArtifacts: true
+          workflowArtifactNamePattern: dhurandhar-[platform]-[arch]-[bundle]

@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dhurandhar — Rate Limit Blaster</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    font-family: 'Consolas','Monaco',monospace;
+    background: #0a0a0f;
+    color: #c9d1d9;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* HEADER */
+.header {
+    background: #0d1117;
+    border-bottom: 1px solid #21262d;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+.header h1 { font-size:15px; color:#e6edf3; font-weight:600; }
+.header-sub { font-size:11px; color:#8b949e; margin-left:10px; }
+.conn-dot { width:8px; height:8px; border-radius:50%; background:#f85149; display:inline-block; }
+.conn-dot.on { background:#3fb950; }
+
+/* LAYOUT */
+.layout {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* LEFT PANEL */
+.left {
+    background: #0d1117;
+    border-right: 1px solid #21262d;
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.card {
+    background: #161b22;
+    border: 1px solid #21262d;
+    border-radius: 6px;
+    padding: 11px;
+}
+.card-title {
+    font-size: 10px;
+    color: #58a6ff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 9px;
+    font-weight: 600;
+}
+label { display:block; font-size:10px; color:#8b949e; margin-bottom:3px; text-transform:uppercase; }
+input, select, textarea {
+    width: 100%;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    color: #c9d1d9;
+    font-family: inherit;
+    font-size: 11px;
+    padding: 7px 9px;
+    outline: none;
+    transition: border-color .15s;
+}
+input:focus, select:focus, textarea:focus { border-color:#58a6ff; }
+textarea { resize:vertical; min-height:50px; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.field { margin-bottom:8px; }
+.field:last-child { margin-bottom:0; }
+
+/* Preset buttons */
+.presets { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:5px; }
+.preset-btn {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    color: #8b949e;
+    font-size: 10px;
+    padding: 5px 2px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color .15s, color .15s;
+}
+.preset-btn:hover { border-color:#58a6ff; color:#58a6ff; }
+
+/* Blast button */
+.btn-blast {
+    width: 100%;
+    padding: 11px;
+    background: #238636;
+    border: 1px solid #2ea043;
+    border-radius: 6px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: background .15s;
+}
+.btn-blast:hover:not(:disabled) { background:#2ea043; }
+.btn-blast:disabled { background:#21262d; border-color:#30363d; color:#484f58; cursor:not-allowed; }
+.btn-stop {
+    width: 100%;
+    padding: 7px;
+    background: transparent;
+    border: 1px solid #f85149;
+    border-radius: 6px;
+    color: #f85149;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    margin-top: 5px;
+}
+.btn-stop:hover { background:rgba(248,81,73,.1); }
+.btn-reset {
+    width: 100%;
+    padding: 7px;
+    background: transparent;
+    border: 1px solid #484f58;
+    border-radius: 6px;
+    color: #8b949e;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    margin-top: 5px;
+}
+.btn-reset:hover { border-color:#8b949e; color:#c9d1d9; }
+
+/* RIGHT PANEL */
+.right {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #010409;
+}
+
+/* STATS BAR */
+.stats-bar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border-bottom: 1px solid #21262d;
+    flex-shrink: 0;
+}
+.stat { padding:10px 8px; text-align:center; border-right:1px solid #21262d; }
+.stat:last-child { border-right:none; }
+.stat .val { font-size:22px; font-weight:700; color:#e6edf3; line-height:1; }
+.stat .lbl { font-size:9px; color:#8b949e; margin-top:3px; text-transform:uppercase; letter-spacing:.5px; }
+.stat.green .val  { color:#3fb950; }
+.stat.red   .val  { color:#f85149; }
+.stat.yellow .val { color:#d29922; }
+.stat.blue  .val  { color:#58a6ff; }
+
+/* MAIN CONTENT AREA */
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* LIVE CHART — fixed height so results below are always reachable */
+.live-section {
+    flex: 0 0 240px;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 14px 0;
+    display: none;
+}
+.live-chart-wrap {
+    flex: 1;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 6px;
+    padding: 12px 14px 10px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+}
+.live-chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+.live-chart-title { font-size:10px; color:#8b949e; text-transform:uppercase; letter-spacing:.5px; }
+.live-legend { display:flex; gap:14px; font-size:10px; }
+.legend-item { display:flex; align-items:center; gap:5px; }
+.legend-dot { width:8px; height:8px; border-radius:50%; }
+#liveCanvas { flex:1; display:block; width:100%; min-height:0; }
+
+/* BOTTOM STRIP — latency + status codes */
+.bottom-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 14px 0;
+    flex-shrink: 0;
+}
+.strip-card {
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+.strip-title { font-size:9px; color:#8b949e; text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
+
+/* Latency */
+.lat-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+.lat-box { background:#161b22; border:1px solid #21262d; border-radius:5px; padding:6px 4px; text-align:center; }
+.lat-box .lv { font-size:12px; font-weight:700; color:#58a6ff; }
+.lat-box .ll { font-size:9px; color:#8b949e; margin-top:1px; }
+
+/* Status codes */
+.codes { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.badge { padding:3px 9px; border-radius:10px; font-size:11px; font-weight:600; background:#161b22; border:1px solid #30363d; color:#c9d1d9; }
+.badge.s2   { border-color:#3fb950; color:#3fb950; }
+.badge.s429 { border-color:#f85149; color:#f85149; }
+.badge.s4   { border-color:#d29922; color:#d29922; }
+.badge.s5   { border-color:#f85149; color:#f85149; }
+.badge.s0   { border-color:#8b949e; color:#8b949e; }
+
+/* Live requests table */
+.req-section {
+    padding: 0 14px 14px;
+    flex-shrink: 0;
+}
+.req-table-wrap {
+    border: 1px solid #21262d;
+    border-radius: 6px;
+    background: #0d1117;
+    overflow: hidden;
+}
+.req-table-header {
+    background: #161b22;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #21262d;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.req-table-header span { font-size:9px; color:#8b949e; text-transform:uppercase; letter-spacing:.5px; }
+#reqTableBody tr:hover { background: #161b22; }
+.expand-btn {
+    background: none;
+    border: 1px solid #30363d;
+    border-radius: 3px;
+    color: #484f58;
+    font-size: 9px;
+    padding: 1px 5px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+}
+.expand-btn:hover { border-color:#58a6ff; color:#58a6ff; }
+.body-collapsed { display:none; }
+.body-full {
+    color: #8b949e;
+    font-size: 10px;
+    padding: 4px 10px 6px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    border-top: 1px solid #161b22;
+    background: #010409;
+}
+
+/* Idle */
+.idle { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#21262d; gap:8px; }
+.idle .icon { font-size:48px; }
+.idle .msg  { font-size:13px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div style="display:flex;align-items:center;">
+        <h1>⚡ Dhurandhar</h1>
+        <span class="header-sub">Rate Limit Blaster</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:7px;font-size:11px;color:#8b949e;">
+        <span class="conn-dot" id="dot"></span>
+        <span id="connLbl">Connecting…</span>
+    </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+    <!-- LEFT -->
+    <div class="left">
+
+        <div class="card">
+            <div class="card-title">Target</div>
+            <div class="field">
+                <label>URL</label>
+                <input id="url" type="text" placeholder="https://api.example.com/v1/login">
+            </div>
+            <div class="row2">
+                <div class="field">
+                    <label>Method</label>
+                    <select id="method">
+                        <option>GET</option><option>POST</option>
+                        <option>PUT</option><option>PATCH</option><option>DELETE</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Timeout (ms)</label>
+                    <input id="timeout" type="number" placeholder="30000">
+                </div>
+            </div>
+            <div class="field">
+                <label>Authorization</label>
+                <input id="auth" placeholder="Bearer eyJ…">
+            </div>
+            <div class="field">
+                <label>Request Body (JSON)</label>
+                <textarea id="body" placeholder='{"email":"test@x.com"}'></textarea>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Blast Config</div>
+            <div class="field">
+                <label>Total Requests</label>
+                <input id="requests" type="number" placeholder="100" min="1" max="5000">
+            </div>
+            <div class="presets">
+                <button class="preset-btn" onclick="setN(50)">50</button>
+                <button class="preset-btn" onclick="setN(100)">100</button>
+                <button class="preset-btn" onclick="setN(250)">250</button>
+                <button class="preset-btn" onclick="setN(500)">500</button>
+                <button class="preset-btn" onclick="setN(1000)">1K</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Rate Limit Detection</div>
+            <div class="field">
+                <label>Rate-Limited Codes</label>
+                <input id="rlCodes" value="429" placeholder="429,503">
+            </div>
+        </div>
+
+        <button class="btn-blast" id="btnBlast" onclick="blast()">⚡ BLAST</button>
+        <button class="btn-stop" onclick="stopBlast()">■ STOP</button>
+        <button class="btn-reset" onclick="resetAll()">↺ RESET</button>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right">
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat green">
+                <div class="val" id="sSuccess">—</div>
+                <div class="lbl">Success</div>
+            </div>
+            <div class="stat red">
+                <div class="val" id="sRL">—</div>
+                <div class="lbl">Rate Limited</div>
+            </div>
+            <div class="stat red">
+                <div class="val" id="sFail">—</div>
+                <div class="lbl">Failed / Error</div>
+            </div>
+            <div class="stat blue">
+                <div class="val" id="sRPS">—</div>
+                <div class="lbl">Req / sec</div>
+            </div>
+            <div class="stat yellow">
+                <div class="val" id="sTime">—</div>
+                <div class="lbl">Time (s)</div>
+            </div>
+            <div class="stat">
+                <div class="val" id="sTotal">—</div>
+                <div class="lbl">Total</div>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="content">
+
+            <!-- Live chart (shown during + after blast) -->
+            <div class="live-section" id="liveSection">
+                <div class="live-chart-wrap">
+                    <div class="live-chart-header">
+                        <span class="live-chart-title">Live — Requests/sec &amp; Avg Response Time</span>
+                        <div class="live-legend">
+                            <div class="legend-item">
+                                <div class="legend-dot" style="background:#3fb950;"></div>
+                                <span style="color:#8b949e;">RPS</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot" style="background:#58a6ff;"></div>
+                                <span style="color:#8b949e;">Avg ms</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot" style="background:#f85149;"></div>
+                                <span style="color:#8b949e;">Rate Limited</span>
+                            </div>
+                        </div>
+                    </div>
+                    <canvas id="liveCanvas"></canvas>
+                </div>
+                <!-- Live status codes shown during blast -->
+                <div id="liveCodesBar" style="display:none;padding:8px 2px 10px;display:none;">
+                    <div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Live Status Codes</div>
+                    <div class="codes" id="liveCodesRow"></div>
+                </div>
+            </div>
+
+            <!-- Bottom: latency + status codes -->
+            <div class="bottom-strip" id="bottomStrip" style="display:none;">
+                <div style="display:flex;gap:12px;">
+                    <div class="strip-card" style="flex:1;">
+                        <div class="strip-title">Latency Percentiles</div>
+                        <div class="lat-grid" id="latGrid"></div>
+                    </div>
+                    <div class="strip-card" style="flex-shrink:0;">
+                        <div class="strip-title">HTTP Status Codes</div>
+                        <div class="codes" id="codesRow"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live requests table — shown as results arrive in real-time -->
+            <div class="req-section" id="reqSection" style="display:none;">
+                <div class="req-table-wrap">
+                    <div class="req-table-header">
+                        <span id="reqCount">Requests — 0</span>
+                        <span style="color:#484f58;font-size:9px;">Live ↓</span>
+                    </div>
+                    <div style="max-height:340px;overflow-y:auto;" id="reqScrollArea">
+                        <table style="width:100%;border-collapse:collapse;font-size:11px;font-family:Consolas,monospace;" id="reqTable">
+                            <thead><tr style="background:#0d1117;position:sticky;top:0;z-index:1;">
+                                <th style="color:#484f58;padding:5px 10px;text-align:left;font-weight:normal;width:40px;">#</th>
+                                <th style="color:#484f58;padding:5px 10px;text-align:left;font-weight:normal;width:110px;">Status</th>
+                                <th style="color:#484f58;padding:5px 10px;text-align:right;font-weight:normal;width:80px;">Latency</th>
+                                <th style="color:#484f58;padding:5px 10px;text-align:left;font-weight:normal;">Response</th>
+                            </tr></thead>
+                            <tbody id="reqTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Idle -->
+            <div class="idle" id="idle">
+                <div class="icon">⚡</div>
+                <div class="msg">Configure target → hit BLAST</div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+// ── CHART STATE ───────────────────────────────────────────────────────────────
+const MAX_POINTS = 120;   // max points on chart
+let chartPoints  = [];    // { t, rps, avgMs, rateLimited }
+let animFrame    = null;
+let chartDirty   = false;
+
+// ── Backend base URL (always the Node server, even when served from Tauri) ───
+const API = 'http://127.0.0.1:4444';
+
+// ── SSE ──────────────────────────────────────────────────────────────────────
+function connect() {
+    const es = new EventSource(API + '/events');
+    es.onopen = () => {
+        document.getElementById('dot').classList.add('on');
+        document.getElementById('connLbl').textContent = 'Connected';
+    };
+    es.onmessage = e => handle(JSON.parse(e.data));
+    es.onerror = () => {
+        document.getElementById('dot').classList.remove('on');
+        document.getElementById('connLbl').textContent = 'Reconnecting…';
+        setTimeout(connect, 2000);
+    };
+}
+
+// ── HANDLE MESSAGES ──────────────────────────────────────────────────────────
+let reqRowCount = 0;  // tracks rows added to live table
+
+function badgeCls(sc) {
+    return sc === 429 ? 's429' : sc === 0 ? 's0'
+         : sc >= 200 && sc < 300 ? 's2'
+         : sc >= 500 ? 's5'
+         : sc >= 400 ? 's4' : '';
+}
+
+function addReqRow(r) {
+    const sc    = r.status;
+    const cls   = badgeCls(sc);
+    const label = sc === 0 ? 'Conn Error' : 'HTTP ' + sc;
+    const bodySnippet = r.body ? r.body.replace(/\s+/g, ' ').trim().slice(0, 80).replace(/</g, '&lt;') : '';
+    const hasBody = !!bodySnippet;
+    const rowId = 'rr' + r.id;
+
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid #161b22';
+    tr.innerHTML =
+        '<td style="color:#484f58;padding:4px 10px;white-space:nowrap;vertical-align:top;">#' + r.id + '</td>' +
+        '<td style="padding:4px 10px;white-space:nowrap;vertical-align:top;"><span class="badge ' + cls + '" style="font-size:10px;padding:2px 7px;">' + label + '</span></td>' +
+        '<td style="color:#8b949e;padding:4px 10px;white-space:nowrap;vertical-align:top;text-align:right;">' + r.ms + ' ms</td>' +
+        '<td style="padding:4px 10px;vertical-align:top;">' +
+            (hasBody
+                ? '<span style="color:#484f58;font-size:10px;">' + bodySnippet + (r.body.length > 80 ? '…' : '') + '</span>' +
+                  (r.body.length > 80
+                      ? ' <button class="expand-btn" onclick="toggleBody(\'' + rowId + '\')">expand</button>' +
+                        '<div id="' + rowId + '" class="body-full body-collapsed">' + r.body.replace(/</g, '&lt;') + '</div>'
+                      : '')
+                : '<span style="color:#30363d;font-size:10px;">—</span>')
+            + '</td>';
+
+    document.getElementById('reqTableBody').appendChild(tr);
+    reqRowCount++;
+    document.getElementById('reqCount').textContent = 'Requests — ' + reqRowCount;
+
+    // Show section on first row
+    if (reqRowCount === 1) {
+        document.getElementById('reqSection').style.display = 'block';
+    }
+
+    // Auto-scroll to bottom
+    const scroll = document.getElementById('reqScrollArea');
+    scroll.scrollTop = scroll.scrollHeight;
+}
+
+function toggleBody(id) {
+    const el  = document.getElementById(id);
+    const btn = el.previousElementSibling;
+    if (el.classList.contains('body-collapsed')) {
+        el.classList.remove('body-collapsed');
+        btn.textContent = 'collapse';
+    } else {
+        el.classList.add('body-collapsed');
+        btn.textContent = 'expand';
+    }
+}
+
+function handle(d) {
+
+    if (d.type === 'start') {
+        chartPoints = [];
+        chartDirty  = true;
+        reqRowCount = 0;
+        document.getElementById('idle').style.display         = 'none';
+        document.getElementById('liveSection').style.display  = 'flex';
+        document.getElementById('bottomStrip').style.display  = 'none';
+        document.getElementById('reqSection').style.display   = 'none';
+        document.getElementById('reqTableBody').innerHTML     = '';
+        document.getElementById('liveCodesBar').style.display = 'none';
+        document.getElementById('liveCodesRow').innerHTML     = '';
+        document.getElementById('btnBlast').disabled          = true;
+        resetStats();
+        scheduleRedraw();
+    }
+
+    if (d.type === 'result') {
+        addReqRow(d);
+    }
+
+    if (d.type === 'tick') {
+        chartPoints.push({ t: d.t, rps: d.rps, avgMs: d.avgMs, rl: d.rateLimited });
+        if (chartPoints.length > MAX_POINTS) chartPoints.shift();
+        chartDirty = true;
+
+        document.getElementById('sSuccess').textContent = d.success;
+        document.getElementById('sRL').textContent      = d.rateLimited;
+        document.getElementById('sFail').textContent    = d.failed;
+        document.getElementById('sRPS').textContent     = d.rps;
+        document.getElementById('sTime').textContent    = d.t;
+        document.getElementById('sTotal').textContent   = d.settled + '/' + d.total;
+
+        if (d.statuses && Object.keys(d.statuses).length) {
+            document.getElementById('liveCodesBar').style.display = 'block';
+            document.getElementById('liveCodesRow').innerHTML =
+                Object.entries(d.statuses).sort((a,b) => +a[0]-+b[0]).map(([code, cnt]) => {
+                    const cls = code==='429'?'s429':code==='0'?'s0':code[0]==='2'?'s2':code[0]==='5'?'s5':code[0]==='4'?'s4':'';
+                    return '<span class="badge ' + cls + '" style="font-size:10px;">' + (code==='0'?'Conn Error':code) + ' ×' + cnt + '</span>';
+                }).join('');
+        }
+    }
+
+    if (d.type === 'done') {
+        document.getElementById('btnBlast').disabled = false;
+        document.getElementById('bottomStrip').style.display = 'flex';
+        document.getElementById('liveCodesBar').style.display = 'none';
+
+        // Final stats
+        document.getElementById('sSuccess').textContent = d.success;
+        document.getElementById('sRL').textContent      = d.rateLimited;
+        document.getElementById('sFail').textContent    = d.failed + d.error;
+        document.getElementById('sRPS').textContent     = d.rps;
+        document.getElementById('sTime').textContent    = d.elapsed;
+        document.getElementById('sTotal').textContent   = d.total;
+
+        // Graph — prepend zero origin so single point still draws a line
+        if (d.graphPoints && d.graphPoints.length) {
+            const mapped = d.graphPoints.map(p => ({ t: p.t, rps: p.rps, avgMs: p.avgMs, rl: p.rateLimited || 0 }));
+            chartPoints = [{ t: 0, rps: 0, avgMs: 0, rl: 0 }, ...mapped];
+            chartDirty  = true;
+            scheduleRedraw();
+        }
+
+        // Latency percentiles
+        const lat  = d.latency;
+        const keys = ['min','avg','p50','p90','p95','p99','max'];
+        document.getElementById('latGrid').innerHTML = keys.map(k =>
+            '<div class="lat-box"><div class="lv">' + lat[k] + '<span style="font-size:9px;color:#8b949e;">ms</span></div><div class="ll">' + k.toUpperCase() + '</div></div>'
+        ).join('');
+
+        // Summary status code badges
+        document.getElementById('codesRow').innerHTML =
+            Object.entries(d.statuses).sort((a,b) => +a[0]-+b[0]).map(([code, cnt]) => {
+                const cls = code==='429'?'s429':code==='0'?'s0':code[0]==='2'?'s2':code[0]==='5'?'s5':code[0]==='4'?'s4':'';
+                return '<span class="badge ' + cls + '">' + (code==='0'?'Conn Error':('HTTP '+code)) + ' × ' + cnt + '</span>';
+            }).join('');
+
+        // If SSE result events weren't received (HTTP-only fallback), build table from done.requests
+        if (reqRowCount === 0 && d.requests && d.requests.length) {
+            d.requests.sort((a,b) => a.id - b.id).forEach(r => addReqRow(r));
+        }
+
+        // Update live label to show final count
+        document.getElementById('reqCount').textContent = 'All Requests — ' + reqRowCount + ' total';
+    }
+
+    if (d.type === 'stopped') {
+        document.getElementById('btnBlast').disabled = false;
+        if (!chartPoints.length) {
+            document.getElementById('liveSection').style.display = 'none';
+            document.getElementById('idle').style.display        = 'flex';
+        }
+    }
+}
+
+// ── LIVE CHART DRAWING ────────────────────────────────────────────────────────
+function scheduleRedraw() {
+    if (animFrame) return;
+    animFrame = requestAnimationFrame(() => {
+        animFrame = null;
+        if (chartDirty) { drawLiveChart(); chartDirty = false; }
+    });
+}
+
+function drawLiveChart() {
+    const canvas = document.getElementById('liveCanvas');
+    const wrap   = canvas.parentElement;
+    const W = wrap.clientWidth  - 28;
+    const H = Math.max(wrap.clientHeight - 52, 60);
+    if (W <= 0 || H <= 0) return;
+
+    canvas.width  = W;
+    canvas.height = H;
+
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+
+    const pts = chartPoints;
+    if (!pts.length) {
+        ctx.fillStyle = '#21262d';
+        ctx.font      = '11px Consolas,monospace';
+        ctx.textAlign = 'center';
+        const btnDisabled = document.getElementById('btnBlast').disabled;
+        ctx.fillText(
+            btnDisabled ? 'Waiting for responses…' : 'All requests completed too fast to chart — see results below.',
+            W / 2, H / 2
+        );
+        return;
+    }
+
+    const PAD = { l:48, r:16, t:10, b:24 };
+    const dW  = W - PAD.l - PAD.r;
+    const dH  = H - PAD.t - PAD.b;
+
+    // Value ranges
+    const maxRps   = Math.max(...pts.map(p => p.rps),   1);
+    const maxAvgMs = Math.max(...pts.map(p => p.avgMs), 1);
+    const maxRL    = Math.max(...pts.map(p => p.rl),    1);
+    const minT     = pts[0].t;
+    const maxT     = Math.max(pts[pts.length - 1].t, minT + 0.1);
+
+    const xOf  = t  => PAD.l + ((t  - minT) / (maxT - minT)) * dW;
+    const yRps = v  => PAD.t + dH - (v / maxRps)   * dH;
+    const yMs  = v  => PAD.t + dH - (v / maxAvgMs) * dH;
+    const yRL  = v  => PAD.t + dH - (v / maxRL)    * dH;
+
+    // ── Grid lines ──
+    ctx.strokeStyle = '#1c2128';
+    ctx.lineWidth   = 1;
+    for (let i = 0; i <= 4; i++) {
+        const y = PAD.t + (dH * i / 4);
+        ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(W - PAD.r, y); ctx.stroke();
+    }
+
+    // ── Y labels (RPS on left) ──
+    ctx.fillStyle = '#484f58';
+    ctx.font      = '9px Consolas,monospace';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) {
+        const v = maxRps * (1 - i / 4);
+        const y = PAD.t + (dH * i / 4);
+        ctx.fillText(v.toFixed(0), PAD.l - 5, y + 3);
+    }
+
+    // ── X labels (time) ──
+    ctx.textAlign = 'center';
+    const tStep = Math.max(Math.ceil((maxT - minT) / 6), 0.5);
+    for (let t = Math.ceil(minT); t <= maxT; t += tStep) {
+        const x = xOf(t);
+        ctx.fillText(t.toFixed(1) + 's', x, H - 4);
+        ctx.strokeStyle = '#1c2128';
+        ctx.beginPath(); ctx.moveTo(x, PAD.t); ctx.lineTo(x, PAD.t + dH); ctx.stroke();
+    }
+
+    // ── Rate Limited area (red, behind everything) ──
+    if (maxRL > 0) {
+        ctx.beginPath();
+        ctx.moveTo(xOf(pts[0].t), PAD.t + dH);
+        pts.forEach(p => ctx.lineTo(xOf(p.t), yRL(p.rl)));
+        ctx.lineTo(xOf(pts[pts.length - 1].t), PAD.t + dH);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(248,81,73,0.15)';
+        ctx.fill();
+        // Line
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.t), yRL(p.rl)) : ctx.lineTo(xOf(p.t), yRL(p.rl)));
+        ctx.strokeStyle = 'rgba(248,81,73,0.6)';
+        ctx.lineWidth   = 1.5;
+        ctx.stroke();
+    }
+
+    // ── Avg ms area (blue) ──
+    ctx.beginPath();
+    ctx.moveTo(xOf(pts[0].t), PAD.t + dH);
+    pts.forEach(p => ctx.lineTo(xOf(p.t), yMs(p.avgMs)));
+    ctx.lineTo(xOf(pts[pts.length - 1].t), PAD.t + dH);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(88,166,255,0.08)';
+    ctx.fill();
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.t), yMs(p.avgMs)) : ctx.lineTo(xOf(p.t), yMs(p.avgMs)));
+    ctx.strokeStyle = 'rgba(88,166,255,0.5)';
+    ctx.lineWidth   = 1.5;
+    ctx.setLineDash([4, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // ── RPS area (green, main line) ──
+    ctx.beginPath();
+    ctx.moveTo(xOf(pts[0].t), PAD.t + dH);
+    pts.forEach(p => ctx.lineTo(xOf(p.t), yRps(p.rps)));
+    ctx.lineTo(xOf(pts[pts.length - 1].t), PAD.t + dH);
+    ctx.closePath();
+    // Gradient fill
+    const grad = ctx.createLinearGradient(0, PAD.t, 0, PAD.t + dH);
+    grad.addColorStop(0, 'rgba(63,185,80,0.3)');
+    grad.addColorStop(1, 'rgba(63,185,80,0.02)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    // Line
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.t), yRps(p.rps)) : ctx.lineTo(xOf(p.t), yRps(p.rps)));
+    ctx.strokeStyle = '#3fb950';
+    ctx.lineWidth   = 2;
+    ctx.stroke();
+
+    // ── Live dot at last point ──
+    if (pts.length > 1) {
+        const last = pts[pts.length - 1];
+        ctx.beginPath();
+        ctx.arc(xOf(last.t), yRps(last.rps), 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#3fb950';
+        ctx.fill();
+    }
+}
+
+// ── VALIDATION POPUP ─────────────────────────────────────────────────────────
+function showValidationPopup(errors) {
+    let overlay = document.getElementById('validationOverlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'validationOverlay';
+        overlay.style.cssText = `
+            position:fixed; inset:0; background:rgba(0,0,0,.75);
+            display:flex; align-items:center; justify-content:center; z-index:9999;
+        `;
+        overlay.innerHTML = `
+            <div style="background:#161b22; border:1px solid #f85149; border-radius:8px;
+                        padding:24px 28px; min-width:320px; max-width:440px; font-family:inherit;">
+                <div style="color:#f85149; font-size:13px; font-weight:bold; margin-bottom:14px;">
+                    ⚠ Required Fields Missing
+                </div>
+                <ul id="validationList" style="margin:0 0 18px 18px; color:#c9d1d9; font-size:12px; line-height:1.8;"></ul>
+                <button onclick="document.getElementById('validationOverlay').remove()"
+                    style="background:#238636; color:#fff; border:none; border-radius:4px;
+                           padding:8px 20px; cursor:pointer; font-family:inherit; font-size:12px; font-weight:bold;">
+                    OK, Fix It
+                </button>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+        overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+    }
+    const list = overlay.querySelector('#validationList');
+    list.innerHTML = errors.map(e => `<li>${e}</li>`).join('');
+    overlay.style.display = 'flex';
+}
+
+// ── CONTROLS ─────────────────────────────────────────────────────────────────
+async function blast() {
+    const url          = document.getElementById('url').value.trim();
+    const requestsRaw  = document.getElementById('requests').value.trim();
+    const timeoutRaw   = document.getElementById('timeout').value.trim();
+    const requests     = parseInt(requestsRaw);
+    const timeout      = parseInt(timeoutRaw);
+
+    const errors = [];
+    if (!url) errors.push('Target URL is required');
+    else if (!/^https?:\/\/.+/.test(url)) errors.push('URL must start with http:// or https://');
+    if (!requestsRaw || isNaN(requests) || requests < 1) errors.push('Total Requests must be a number ≥ 1');
+    else if (requests > 5000) errors.push('Total Requests cannot exceed 5000');
+    if (!timeoutRaw || isNaN(timeout) || timeout < 100) errors.push('Timeout must be a number ≥ 100 ms');
+
+    if (errors.length) { showValidationPopup(errors); return; }
+
+    const codes = document.getElementById('rlCodes').value
+        .split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+
+    // Show UI immediately — don't wait for SSE 'start' event
+    chartPoints = [];
+    chartDirty  = true;
+    document.getElementById('idle').style.display        = 'none';
+    document.getElementById('liveSection').style.display = 'flex';
+    document.getElementById('bottomStrip').style.display = 'none';
+    document.getElementById('btnBlast').disabled         = true;
+    resetStats();
+
+    try {
+        const resp = await fetch(API + '/api/blast', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                url,
+                method:         document.getElementById('method').value,
+                auth:           document.getElementById('auth').value.trim()  || null,
+                body:           document.getElementById('body').value.trim()  || null,
+                timeout,
+                requests,
+                rateLimitCodes: codes
+            })
+        });
+        const data = await resp.json();
+        // Fallback: if SSE didn't deliver the done event, process it from HTTP response
+        if (data.ok && data.result) {
+            handle(data.result);
+        }
+    } catch (e) {
+        document.getElementById('btnBlast').disabled = false;
+        document.getElementById('idle').style.display = 'flex';
+        document.getElementById('liveSection').style.display = 'none';
+    }
+}
+
+function stopBlast() {
+    fetch(API + '/api/stop', { method: 'POST' });
+}
+
+function resetAll() {
+    // Stop any active blast first
+    fetch(API + '/api/stop', { method: 'POST' }).catch(() => {});
+
+    // Clear form fields
+    document.getElementById('url').value     = '';
+    document.getElementById('auth').value    = '';
+    document.getElementById('body').value    = '';
+    document.getElementById('timeout').value = '';
+    document.getElementById('requests').value = '';
+    document.getElementById('rlCodes').value = '429';
+    document.getElementById('method').value  = 'GET';
+
+    // Clear stats
+    resetStats();
+
+    // Clear all result areas
+    document.getElementById('latGrid').innerHTML      = '';
+    document.getElementById('codesRow').innerHTML     = '';
+    document.getElementById('reqTableBody').innerHTML = '';
+    document.getElementById('reqSection').style.display  = 'none';
+    document.getElementById('bottomStrip').style.display = 'none';
+    document.getElementById('liveCodesBar').style.display = 'none';
+    reqRowCount = 0;
+
+    // Reset chart
+    chartPoints = [];
+    chartDirty  = true;
+    scheduleRedraw();
+
+    // Re-enable blast button
+    document.getElementById('btnBlast').disabled = false;
+}
+
+function setN(n) {
+    document.getElementById('requests').value = n;
+}
+
+function resetStats() {
+    ['sSuccess','sRL','sFail','sRPS','sTime','sTotal']
+        .forEach(id => document.getElementById(id).textContent = '—');
+}
+
+// Redraw on resize
+window.addEventListener('resize', () => { chartDirty = true; scheduleRedraw(); });
+
+// ── RENDER LOOP: keep redrawing while blast is live ───────────────────────────
+setInterval(() => { if (chartDirty) scheduleRedraw(); }, 100);
+
+connect();
+</script>
+</body>
+</html>
